@@ -4969,7 +4969,9 @@ const MID_PLAN = [
   {d0:1, d1:3, add:"닭고기", kind:"protein", title:"+ 닭고기",
    why:"중기 첫 주. <b>오늘부터 하루 2끼 · 토핑 15g · 7배죽 · 쌀가루 중간입자</b>로 바뀌어요. 철분·단백질이 중요한 시기라 소고기 다음 고기부터 넣어요.",
    prep:"안심·가슴살을 삶기 10분(속까지 완전히) → 아주 곱게 다지기", cube:true,
-   buy:{key:"쌀", label:"중기용 쌀가루 보러가기", only:"중기용"}},
+   buy:{key:"쌀", label:"중기용 쌀가루 보러가기", only:"중기용"},
+   when:[["07:00","수유 ①"],["10:00","<b>이유식 1회차</b> — 새 재료는 여기",1],["14:00","수유 ②"],["17:00","<b>이유식 2회차</b>",1],["21:00","수유 ③ — 자기 전"]],
+   whenNote:"오늘부터 하루 2번, <b>오전·오후로 간격을 벌려요</b> — 붙여 주면 두 번째에 배가 안 고파요. 너무 배고파 울면 수유를 조금 먼저 줘도 괜찮아요. 새 재료는 늘 <b>평일 오전</b>에. 시간은 예시라 낮잠에 맞춰 통째로 옮기셔도 돼요."},
   {d0:4, d1:6, add:"단호박", kind:"energy", title:"+ 단호박",
    why:"에너지 재료(먹보 아빠네 모듈의 SPECIAL). 단맛이 있어 잘 먹는 편이에요. 감자와 번갈아 써요.",
    prep:"껍질·씨 빼고 얇게 썰어 찌기 5~6분 → 2~3mm로 으깨기", cube:true},
@@ -5272,6 +5274,7 @@ function midRowHtml(st, i, cur, day){
       ${st.noFreeze?`<div class="sp-nofreeze"><b>냉동 비추천</b> ${st.noFreeze}</div>`:''}
       ${flags?`<div class="mp-flags">${flags}</div>`:''}
       ${st.rest?'':`<div class="mp-memo">반응 메모 <span>(직접 적어두세요)</span></div>`}
+      ${st.when?`<div class="sp-when"><div class="sp-when-t">언제 주나요</div>${st.when.map(([t,d,m])=>`<div class="sp-when-r${m?' meal':''}"><span>${t}</span><span>${d}</span></div>`).join('')}<div class="sp-when-n">${st.whenNote}</div></div>`:''}
       ${startBuyHtml(st)}
     </div>
   </div>`;
