@@ -22,7 +22,7 @@ for (const it of items) {
   try {
     const r = await fetch('https://link.coupang.com/a/' + it.id, { redirect: 'manual' });
     const pid = ((r.headers.get('location') || '').match(/products\/(\d+)/) || [])[1];
-    const j = await get(P + '/products/search', 'keyword=' + encodeURIComponent(it.label) + '&limit=10');
+    const j = await get(P + '/products/search', 'keyword=' + encodeURIComponent(it.label.split(' — ')[0].replace(/\s*\([^)]*(부터|~|이후)\)/, '')) + '&limit=10');
     const f = pid && ((j && j.data && j.data.productData) || []).find(x => String(x.productId) === pid);
     if (f) {
       const rec = (hist[it.id] = (hist[it.id] || []).filter(x => now - x.t < 7 * 864e5));
