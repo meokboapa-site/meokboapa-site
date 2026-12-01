@@ -5276,7 +5276,9 @@ const LATE_PLAN = [
   {d0:1, d1:3, add:"연어", kind:"allergen", test:true, title:"연어 테스트",
    why:"후기 첫 주. <b>오늘부터 하루 3끼 · 6배죽 · 한 끼 100g(권장 100~150g)</b>. 생선은 종류마다 따로 처음 주는 것처럼 봐요.",
    prep:"찌기 6~8분(속까지) → 가시·껍질을 손으로 더듬어 빼고 부수기", cube:true,
-   rec:"닭 안심·가자미·연어·두부 모두 처음엔 잘 안 먹었어요. 최소 3번 넘게 준 뒤에 먹기 시작했어요."},
+   rec:"닭 안심·가자미·연어·두부 모두 처음엔 잘 안 먹었어요. 최소 3번 넘게 준 뒤에 먹기 시작했어요.",
+   when:[["07:00","<b>이유식 아침</b> + 수유 ① — 새 재료는 여기",1],["12:00","<b>이유식 점심</b> + 수유 ②",1],["15:00","간식 + 수유 ③"],["18:00","<b>이유식 저녁</b>",1],["21:00","수유 ④ — 자기 전"]],
+   whenNote:"오늘부터 하루 3번이고 순서가 뒤집혀요 — <b>이유식 먼저</b> 충분히, 부족한 만큼 수유로 채워요. 간식은 <b>다음 끼니 2시간 전까지</b>. 새 재료는 늘 <b>평일 아침</b>에. 시간은 예시라 낮잠에 맞춰 통째로 옮기셔도 돼요."},
   {d0:4, d1:6, add:"원물스틱", kind:"finger", title:"자기주도 시작 — 원물스틱",
    why:"하이체어에 앉혀 <b>식판 반찬칸</b>에 손으로 집는 음식을 같이 줘요. 새 재료가 아니라 <b>새 질감</b>이에요 — 이미 먹어본 애호박·브로콜리·당근으로 시작해요.",
    prep:"손가락 길이 막대로 썰어 푹 찌기 — 엄지와 검지로 눌러 으깨질 정도", noFreeze:"원물스틱은 큐브 말고 쪄서 식힌 뒤 유리용기에 따로 냉장 보관했어요(1~2일).",
@@ -5432,6 +5434,7 @@ function lateRowHtml(st, i, cur, day){
       ${st.noFreeze?`<div class="sp-nofreeze"><b>냉동 비추천</b> ${st.noFreeze}</div>`:''}
       ${st.rec?`<div class="sp-rec"><b>먹보 아빠네 기억</b>${st.rec}</div>`:''}
       ${st.rest?'':`<div class="mp-memo">반응 메모 <span>(직접 적어두세요)</span></div>`}
+      ${st.when?`<div class="sp-when"><div class="sp-when-t">언제 주나요</div>${st.when.map(([t,d,m])=>`<div class="sp-when-r${m?' meal':''}"><span>${t}</span><span>${d}</span></div>`).join('')}<div class="sp-when-n">${st.whenNote}</div></div>`:''}
     </div>
   </div>`;
 }
