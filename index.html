@@ -1076,7 +1076,11 @@
 .stagebody.ns>.subpage.startpage.active>.sp-order{order:1}
 .stagebody.ns>.subpage.startpage.active>.sp-dl{order:2}
 .stagebody.ns>.subpage.startpage.active>.sp-list,.stagebody.ns>.subpage.startpage.active>.sp-past{order:3}
-.stagebody.ns>.feedrhythm{order:10}.stagebody.ns>.sp-guide{order:11}.stagebody.ns>.subpage.startpage.active>.ql-row{order:12}
+.stagebody.ns>.feedrhythm{order:10}.stagebody.ns>.sp-guide{order:11}.stagebody.ns>.subpage.startpage.active>.ql-row{order:0}
+/* 바로가기 줄은 시작일 입력 여부와 상관없이 항상 식단 영역 맨 위 */
+.stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row){display:flex;flex-direction:column}
+.stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row)>.subpage.startpage.active{display:contents}
+.stagebody:not(.ns)>.subpage.startpage.active>.ql-row{order:-1}
 </style>
 <style id="layout-polish">
 /* v102 레이아웃 정리: 상품 링크는 한 줄짜리 목록 행, 일정 칩은 같은 크기 칸 */
@@ -3522,15 +3526,17 @@ function renderProfileBar(editing){
   const wrap = document.getElementById('profileBar');
   const hasAny = !!((babyProfile && babyProfile.birthday) || weaningStart);
   const er = `<button type="button" class="er-strip" onclick="mbGoCare()"><b>${mbIc('siren')} 급할 때</b><span>목에 걸렸을 때 · 열날 때 병원 신호</span><i>›</i></button>`;
-  if(hasAny && !editing){
+  let folded = false; try{ folded = localStorage.getItem('profileFolded') === '1'; }catch(e){}
+  if((hasAny || folded) && !editing){
     const parts=[];
+    if(!hasAny) parts.push('<strong>우리 아이 설정</strong>');
     if(babyProfile && babyProfile.birthday) parts.push(`<strong>생후 ${computeAgeMonths(babyProfile.birthday)}개월</strong>`);
     const day=mbStageLabelNow(); if(day) parts.push(`<strong>${day}</strong>`);
     parts.push(`${appSettings.saltPref} · ${appSettings.prepPref}${MB_NOREST?' · 일요일 포함':''}`);
     wrap.innerHTML = `<div class="profile-wrap"><div class="profile-card">
       <div class="p-info">${parts.join(' · ')}</div>
       <button class="profile-edit-btn" id="profileEditBtn">수정</button>
-    </div><div class="home-grid">${todayStripHtml()}${mbActionRowHtml()}</div>${mbMonthBtnHtml()}${er}</div>`;
+    </div>${hasAny?`<div class="home-grid">${todayStripHtml()}${mbActionRowHtml()}</div>${mbMonthBtnHtml()}`:''}${er}</div>`;
     document.getElementById('profileEditBtn').onclick=()=>renderProfileBar(true);
   } else {
     const p = babyProfile || {};
@@ -3556,6 +3562,7 @@ function saveProfile(draft){
   const birthday = document.getElementById('pfBirthday').value;
   const start = document.getElementById('pfStart').value;
   babyProfile = birthday ? { birthday } : null;
+  try { localStorage.setItem('profileFolded','1'); } catch(e){}
   try {
     if(babyProfile){ localStorage.setItem('babyProfile', JSON.stringify(babyProfile)); sessionStorage.setItem('babyProfile', JSON.stringify(babyProfile)); }
     else { localStorage.removeItem('babyProfile'); sessionStorage.removeItem('babyProfile'); }

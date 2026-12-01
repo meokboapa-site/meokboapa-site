@@ -1084,6 +1084,10 @@
 .stagebody.ns>.subpage.startpage.active>.sp-dl{order:2}
 .stagebody.ns>.subpage.startpage.active>.sp-list,.stagebody.ns>.subpage.startpage.active>.sp-past{order:3}
 .stagebody.ns>.feedrhythm{order:10}.stagebody.ns>.sp-guide{order:11}.stagebody.ns>.subpage.startpage.active>.ql-row{order:0}
+/* 바로가기 줄은 시작일 입력 여부와 상관없이 항상 식단 영역 맨 위 */
+.stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row){display:flex;flex-direction:column}
+.stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row)>.subpage.startpage.active{display:contents}
+.stagebody:not(.ns)>.subpage.startpage.active>.ql-row{order:-1}
 </style>
 <style id="layout-polish">
 /* v102 레이아웃 정리: 상품 링크는 한 줄짜리 목록 행, 일정 칩은 같은 크기 칸 */
