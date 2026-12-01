@@ -1042,6 +1042,13 @@
 .home-grid .ts-shop,.home-grid .fam-btn{background:#fff;border:1.5px solid var(--moss);color:var(--moss-deep);font-weight:800;cursor:pointer}
 .home-grid .ts-main small,.home-grid .ts-shop small,.home-grid .fam-btn small{font-size:11.5px;font-weight:700;opacity:.8;display:block}
 .home-grid .ts-main b,.home-grid .ts-shop b,.home-grid .fam-btn b{font-size:15px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.home-grid .ts-main,.home-grid .tp-open{position:relative}
+.home-grid .ts-main:has(.hbs),.home-grid .tp-open:has(.hbs){padding-top:38px}.home-grid .tp-open:has(.hb+.hb){padding-top:60px}
+.hbs{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+.hb{display:flex;align-items:center;gap:3px;max-width:100%;box-sizing:border-box;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.hb img{width:18px;height:18px;object-fit:contain;margin:-4px 1px -4px -3px;flex:none}.hb span{flex:none}.hb .hbn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hb.red{background:#C0391B;color:#fff}.hb.org{background:#FBDDD3;color:#8A2A12}.hb.yel{background:#FFE9A8;color:#4A3500}.hb.grn{background:#DCEFD9;color:#24512A}
+.profile-form input.noti-time{flex:0 0 auto;width:auto;font:inherit;font-size:13px;border:1px solid #D8D2C4;border-radius:10px;padding:5px 8px;background:#fff;color:#2F3A32}
 .home-grid .ts-sub{font-size:11.5px;font-weight:600;color:var(--ink-soft)}.home-grid .ts-sub.warn{color:#B5542F;font-weight:700}
 
 .tp-grid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
@@ -3508,7 +3515,7 @@ function todayStripHtml(){
       if(!plan || day==null || day<1 || day>last) continue;
       const st = plan.find(x=>day>=x.d0 && day<=x.d1); if(!st) continue;
       const n = shopItemsForWeek(stage, day).length;
-      return `<div class="today-strip"><button type="button" class="ts-main" onclick="mbGoStage('${label}')"><small>오늘 · ${label} ${day}일차</small><b>${st.rest?'쉬는 날 — 먹어본 재료로':st.title}</b></button>
+      return `<div class="today-strip"><button type="button" class="ts-main" onclick="mbGoStage('${label}')"><small>오늘 · ${label} ${day}일차</small><b>${st.rest?'쉬는 날 — 먹어본 재료로':st.title}</b>${mbTodayBadgeHtml(stage, day)}</button>
         ${n?`<button type="button" class="ts-shop" onclick="openShop('${stage}',${day})"><small>이번 주 장보기</small><b>${mbIc('cart')} ${n}개 ›</b>${(()=>{ const k = mbTopTodoCount(stage, day); return k ? `<span class="ts-sub">새로 만들 토핑 ${k}종</span>` : ''; })()}</button>`:''}</div>`;
     }
     return `<button type="button" class="today-strip ts-hint" onclick="mbGoStage(getStageForAge(computeAgeMonths(babyProfile.birthday)))"><small>이유식 시작한 날을 넣으면</small><b>오늘 며칠째인지 · 이번 주 장보기가 여기 떠요 ›</b></button>`;
@@ -3530,6 +3537,7 @@ function mbGoCare(){
   if(btn){ btn.click(); setTimeout(()=>{ const n=document.querySelector('.stage-nav'); if(n) window.scrollTo({top:n.getBoundingClientRect().top+scrollY, behavior:'smooth'}); },300); }
 }
 function renderProfileBar(editing){
+  try{ mbNotiKick(); }catch(e){}
   const wrap = document.getElementById('profileBar');
   const hasAny = !!((babyProfile && babyProfile.birthday) || weaningStart);
   const er = `<button type="button" class="er-strip" onclick="mbGoCare()"><b>${mbIc('siren')} 급할 때</b><span>목에 걸렸을 때 · 열날 때 병원 신호</span><i>›</i></button>`;
@@ -3555,12 +3563,14 @@ function renderProfileBar(editing){
       <div class="pf-row"><label>기본 간</label><div class="ratio-btns" id="pfSalt"></div></div>
       <div class="pf-row"><label>손질 방식</label><div class="ratio-btns" id="pfPrep"></div></div>
       <label class="sp-norest pf-norest"><input type="checkbox" id="pfNoRest" ${MB_NOREST?'checked':''}><span><b>일요일에도 새 재료 넣기</b><small>일요일에 여는 소아과가 가까우면 켜세요. 쉬는 날이 빠지고 뒤 일정이 당겨져요. 초기·중기·후기에 모두 적용돼요.</small></span></label>
+      ${mbNotiPlugin() ? '<div class="pf-row"><label>휴대폰 알림</label><div class="ratio-btns" id="mbNotiBtns"></div></div><div class="pf-hint" id="mbNotiNote">큐브 소비기한 이틀 전과 새 재료 전날에 알려드려요. 누르면 바로 적용돼요.</div>' : ''}
       <button class="profile-save-btn" id="pfSaveBtn">저장</button>
     </div>${hasAny?'':er}</div>`;
     const draft = {saltPref:appSettings.saltPref, prepPref:appSettings.prepPref};
     const tog=(id,key,opts)=>{ const w=document.getElementById(id); const draw=()=>{ w.innerHTML=''; opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='ratio-btn'+(draft[key]===o?' active':''); b.textContent=o; b.onclick=()=>{ draft[key]=o; draw(); }; w.appendChild(b); }); }; draw(); };
     tog('pfSalt','saltPref',["무염","저염"]);
     tog('pfPrep','prepPref',["직접손질","손질된재료"]);
+    mbNotiSettingsUI();
     wrap.querySelectorAll('.pf-x').forEach(x=>{ x.onclick=()=>{ document.getElementById(x.dataset.x).value=''; x.remove(); }; });
     document.getElementById('pfSaveBtn').onclick=()=>saveProfile(draft);
   }
@@ -9939,7 +9949,7 @@ function mbTopLifeDays(){
   }catch(e){ return 14; }
 }
 function mbTopLoad(){ try{ const a = JSON.parse(localStorage.getItem('mb_tops')||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-function mbTopSave(a){ try{ localStorage.setItem('mb_tops', JSON.stringify(a)); }catch(e){} }
+function mbTopSave(a){ try{ localStorage.setItem('mb_tops', JSON.stringify(a)); }catch(e){} try{ mbNotiKick(); }catch(e){} }
 function mbTopEsc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function mbTopDiff(a, b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000); }
 function mbTopInfo(t){
@@ -10027,10 +10037,119 @@ function mbTopCount(name){
   }catch(e){ return null; }
 }
 function mbTopCardBadge(name){ const c = mbTopCount(name); return c ? `<span class="tp-cardbdg ${c.warn ? 'warn' : ''}" title="보관실 토핑">🧊${c.left}</span>` : ''; }
+/* ===== 첫 화면 카드 배지 ===== */
+var MB_LOW = 1;   /* 같은 재료를 합쳐 이 개수 이하면 '거의 소진' */
+function mbShortName(n){ return String(n||'').replace(/\s*\(.*?\)/g,'').trim() || String(n||''); }
+function mbLiveTops(){ return mbTopLoad().map(t=>({t, i: mbTopInfo(t)})).filter(x=>!x.i.done && x.t.name); }
+function mbLowList(live){
+  const by = {};
+  live.forEach(x=>{ const k = mbNorm(x.t.name); (by[k] = by[k] || {key:k, name: mbShortName(x.t.name), full: x.t.name, n:0}).n += x.i.left; });
+  return Object.values(by).filter(g=>g.n <= MB_LOW);
+}
+function mbArtId(name){ try{ const m = /^\/dogam\/i\/(\d+)\.webp$/.exec(mbTopImgUrl(mbShortName(name))); return m ? m[1] : ''; }catch(e){ return ''; } }
+function mbHb(cls, name, label, more, tail){
+  let u = ''; try{ u = name ? mbTopImgUrl(mbShortName(name)) : ''; }catch(e){}
+  return '<i class="hb ' + cls + '">' + (u ? '<img src="' + u + '" alt="" draggable="false">' : '') + (label ? '<span class="hbn">' + mbTopEsc(label) + '</span>' : '') + (more > 0 ? '<span>외 ' + more + '종</span>' : '') + '<span>' + tail + '</span></i>';
+}
+function mbStoreBadgeHtml(){
+  try{
+    const live = mbLiveTops(), a = [];
+    const uniq = arr => arr.filter((x,i)=>arr.findIndex(y=>mbNorm(y.t.name) === mbNorm(x.t.name)) === i);
+    const late = uniq(live.filter(x=>x.i.late)), warn = uniq(live.filter(x=>x.i.warn).sort((p,q)=>p.i.dleft - q.i.dleft)), low = mbLowList(live);
+    /* 여러 종인데 첫 이름이 길면 좁은 화면에서 잘려서 종 수만 보여줌 */
+    const exp = (cls, list, tail, many) => { const n = mbShortName(list[0].t.name); return list.length > 1 && n.length > 3 ? mbHb(cls, list[0].t.name, '', 0, many + ' ' + list.length + '종') : mbHb(cls, list[0].t.name, n, list.length - 1, tail); };
+    if(late.length) a.push(exp('red', late, '기한 지남', '기한 지남'));
+    if(warn.length) a.push(exp('org', warn, '⏰ D-' + warn[0].i.dleft, '⏰ 기한 임박'));
+    if(low.length) a.push(low.length > 1 ? mbHb('yel', low[0].full, '', 0, '🔻 거의 소진 ' + low.length + '종') : mbHb('yel', low[0].full, low[0].name, 0, '🔻 거의 소진'));
+    return a.length ? '<span class="hbs">' + a.slice(0,2).join('') + '</span>' : '';
+  }catch(e){ return ''; }
+}
+/* 오늘 카드는 하나만: 먹였어요 → 큐브 부족 → 관찰 n/m(첫날은 NEW·TEST) */
+function mbTodayBadgeHtml(stage, day){
+  try{
+    const st = mbPlanOf(stage).find(x=>day>=x.d0 && day<=x.d1); if(!st || st.rest) return '';
+    const tops = mbTopLoad(), today = mbIsoToday(); let b = '';
+    /* '큐브 부족'은 보관실에 담은 적이 있는데 지금 남은 게 없는 재료만 */
+    const out = (st.parts||[]).map(p=>p[0]).find(n=>!MB_NOFREEZE_RE.test(n) && !/^(쌀|미음)/.test(n) && tops.some(t=>t.name && (n === t.name || (t.name.length >= 2 && n.indexOf(t.name) === 0))) && !mbTopCount(n));
+    if(tops.some(t=>(t.used||[]).indexOf(today) >= 0)) b = mbHb('grn', '', '', 0, '✓ 먹였어요');
+    else if(out) b = mbHb('org', out, '', 0, '큐브 부족');
+    else { const l = mbNewLabel(st, day); if(l) b = mbHb('yel', st.add, '', 0, l); }
+    return b ? '<span class="hbs">' + b + '</span>' : '';
+  }catch(e){ return ''; }
+}
+/* ===== 휴대폰 알림 (앱 전용 · 서버 없이 폰에 예약) =====
+   소비기한 이틀 전 + 내일 새 재료(장보기). 하루 한 건으로 합치고, 그날 알림이 있을 때만 '거의 소진' 한 줄을 붙입니다.
+   재료 그림: iOS는 /dogam/n/번호.png, 안드로이드는 res/drawable-nodpi/ing_번호.png */
+var MB_NOTI_KEY = 'mb_noti', MB_NOTI_ID0 = 7100, MB_NOTI_DAYS = 30, _mbNotiQ = null, _mbNotiT = null;
+function mbNotiPlugin(){ try{ const C = window.Capacitor; return (MB_IS_NATIVE && C && C.isPluginAvailable && C.isPluginAvailable('LocalNotifications') && C.Plugins.LocalNotifications) || null; }catch(e){ return null; } }
+function mbNotiLoad(){ try{ const o = JSON.parse(localStorage.getItem(MB_NOTI_KEY)||'null'); if(o) return {on: !!o.on, time: /^\d\d:\d\d$/.test(o.time) ? o.time : '18:00'}; }catch(e){} return {on:false, time:'18:00'}; }
+function mbNotiSave(o){ try{ localStorage.setItem(MB_NOTI_KEY, JSON.stringify(o)); }catch(e){} }
+function mbNotiNewOn(date){
+  const c = [[lateStart, LATE_PLAN, LATE_LAST_DAY], [midStart, MID_PLAN, MID_LAST_DAY], [weaningStart, START_PLAN, START_LAST_DAY]];
+  for(const [s, plan, last] of c){
+    if(!s) continue; const d = mbTopDiff(s, date) + 1;
+    if(d >= 1 && d <= last){ const st = plan.find(x=>x.d0 === d && x.add && !x.rest); return st ? st.add : ''; }
+  }
+  return '';
+}
+function mbNotiBuild(set, now){
+  const live = mbLiveTops(), low = mbLowList(live), today = mbIsoToday(), out = [], hm = set.time.split(':').map(Number);
+  let platform = ''; try{ platform = window.Capacitor.getPlatform(); }catch(e){}
+  for(let k = 0; k < MB_NOTI_DAYS; k++){
+    const date = mbAddDays(today, k), at = new Date(date + 'T00:00:00'); at.setHours(hm[0], hm[1], 0, 0);
+    if(at <= now) continue;
+    const exp = live.filter(x=>mbAddDays(x.i.exp, -2) === date), add = mbNotiNewOn(mbAddDays(date, 1));
+    if(!exp.length && !add) continue;
+    const names = Array.from(new Set(exp.map(x=>mbShortName(x.t.name)))), nm = names.length ? names[0] + (names.length > 1 ? ' 외 ' + (names.length - 1) + '종' : '') : '';
+    let title, body, art;
+    if(add){ title = '내일 새 재료: ' + mbShortName(add); body = '장보기 챙기세요' + (nm ? ' · ⏰ ' + nm + ' 소비기한 이틀 남음' : ''); art = add; }
+    else { const e = exp[0].i.exp.split('-').map(Number); title = '⏰ ' + nm + ' 큐브 소비기한 이틀 남았어요'; body = '남은 ' + exp.reduce((s,x)=>s + x.i.left, 0) + '개 · ' + e[1] + '월 ' + e[2] + '일까지'; art = exp[0].t.name; }
+    const l = low.find(g=>names.indexOf(g.name) < 0 && live.some(x=>mbNorm(x.t.name) === g.key && x.i.exp >= date));
+    if(l) body += ' · 🔻 ' + l.name + ' 거의 소진';
+    const n = {id: MB_NOTI_ID0 + k, title, body, schedule: {at, allowWhileIdle: true}}, id = mbArtId(art);
+    if(id && platform === 'ios') n.attachments = [{id: 'ing' + id, url: 'res:///dogam/n/' + id + '.png'}];
+    if(id && platform === 'android') n.largeIcon = 'ing_' + id;
+    out.push(n);
+  }
+  return out;
+}
+async function mbNotiApply(LN){
+  const ids = []; for(let k = 0; k < MB_NOTI_DAYS; k++) ids.push({id: MB_NOTI_ID0 + k});
+  await LN.cancel({notifications: ids});
+  const set = mbNotiLoad(); if(!set.on) return;
+  const p = await LN.checkPermissions(); if(p.display !== 'granted') return;
+  const list = mbNotiBuild(set, new Date()); if(!list.length) return;
+  try{ await LN.schedule({notifications: list}); }
+  catch(e){ await LN.schedule({notifications: list.map(n=>{ const c = Object.assign({}, n); delete c.attachments; return c; })}); }   /* 그림 파일이 없으면 글만 */
+}
+function mbNotiSync(){ const LN = mbNotiPlugin(); if(!LN) return Promise.resolve(); _mbNotiQ = (_mbNotiQ || Promise.resolve()).then(()=>mbNotiApply(LN)).catch(()=>{}); return _mbNotiQ; }
+function mbNotiKick(){ if(!mbNotiPlugin()) return; clearTimeout(_mbNotiT); _mbNotiT = setTimeout(mbNotiSync, 800); }
+function mbNotiSettingsUI(){
+  const box = document.getElementById('mbNotiBtns'), LN = mbNotiPlugin(); if(!box || !LN) return;
+  const set = mbNotiLoad(); box.innerHTML = '';
+  [['끄기', false], ['켜기', true]].forEach(([label, on])=>{
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ratio-btn' + (set.on === on ? ' active' : ''); b.textContent = label;
+    b.onclick = async ()=>{
+      if(on){
+        let ok = false; try{ ok = (await LN.requestPermissions()).display === 'granted'; }catch(e){}
+        if(!ok){ const m = document.getElementById('mbNotiNote'); if(m) m.textContent = '휴대폰 설정에서 이 앱의 알림을 허용한 뒤 다시 켜주세요'; return; }
+      }
+      mbNotiSave({on, time: mbNotiLoad().time}); mbNotiSettingsUI(); mbNotiSync();
+      try{ gtag('event', 'noti_toggle', {on: on ? 1 : 0}); }catch(e){}
+    };
+    box.appendChild(b);
+  });
+  if(set.on){
+    const t = document.createElement('input'); t.type = 'time'; t.className = 'noti-time'; t.value = set.time; t.setAttribute('aria-label', '알림 시간');
+    t.onchange = ()=>{ if(t.value){ mbNotiSave({on: true, time: t.value.slice(0,5)}); mbNotiSync(); } };
+    box.appendChild(t);
+  }
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); try{ mbTopChipsRefresh(); }catch(e){} } });
+setTimeout(()=>{ mbNotiKick(); }, 1500);
 function mbTopBtnHtml(){
   const a = mbTopLoad().map(t=>({t, i: mbTopInfo(t)})).filter(x=>!x.i.done);
-  const w = a.filter(x=>x.i.warn || x.i.late).length;
-  return `<button type="button" class="fam-btn tp-open" onclick="mbTopOpen()"><small>보관실</small><b>${mbIc('cube')} ${a.length ? a.length + '종' : '기록하기'} ›</b>${w ? `<span class="ts-sub warn">⏰ 기한 임박 ${w}</span>` : (a.length ? '<span class="ts-sub">토핑·반찬·소스</span>' : '<span class="ts-sub">만든 큐브 담기</span>')}</button>`;
+  return `<button type="button" class="fam-btn tp-open" onclick="mbTopOpen()"><small>보관실</small><b>${mbIc('cube')} ${a.length ? a.length + '종' : '기록하기'} ›</b><span class="ts-sub">${a.length ? '토핑·반찬·소스' : '만든 큐브 담기'}</span>${mbStoreBadgeHtml()}</button>`;
 }
 function mbTopShopHtml(stage, day){
   const plan = mbPlanOf(stage), names = [];
@@ -10088,6 +10207,7 @@ function mbTopFindLive(name){
 function mbTopChipsRefresh(){
   document.querySelectorAll('.tp-today').forEach(el=>{ el.outerHTML = mbTodayChipsHtml(el.dataset.stage, +el.dataset.day); });
   try{ const b = document.querySelector('.home-grid .tp-open'); if(b) b.outerHTML = mbTopBtnHtml(); }catch(e){}
+  try{ const m = document.querySelector('.home-grid .ts-main'); if(m){ const old = m.querySelector('.hbs'); if(old) old.remove(); const s = /^(초기|중기|후기) (\d+)일차/.exec(mbStageLabelNow()); if(s) m.insertAdjacentHTML('beforeend', mbTodayBadgeHtml({'초기':'start','중기':'mid','후기':'late'}[s[1]], +s[2])); } }catch(e){}
 }
 function mbTopUse(enc){
   const name = decodeURIComponent(enc), a = mbTopLoad(), t0 = mbTopFindLive(name);
@@ -10197,20 +10317,21 @@ function mbTopForm(){
   setTimeout(()=>{ mbTopFresh = null; }, 2000);
 }
 function mbTopRender(){
+  const lowKeys = new Set(mbLowList(mbLiveTops()).map(g=>g.key));
   const body = document.getElementById('topBody'); if(!body) return;
   const all = mbTopLoad().map(t=>({t, i: mbTopInfo(t)}));
   const live = all.filter(x=>!x.i.done), done = all.length - live.length;
-  const warn = live.filter(x=>x.i.warn || x.i.late).length, low = live.filter(x=>x.i.left <= 2).length;
+  const warn = live.filter(x=>x.i.warn || x.i.late).length, low = live.filter(x=>lowKeys.has(mbNorm(x.t.name))).length;
   document.getElementById('topSum').innerHTML = all.length ? `보유 <b>${live.length}종</b> · 큐브 <b>${live.reduce((s,x)=>s + x.i.left, 0)}개</b> 남음` : '아직 담아둔 게 없어요. 토핑·반찬·소스를 만든 개수와 함께 담아보세요.';
   const cs = [['all','전체 ' + live.length], ['warn','⏰ 기한 임박 ' + warn], ['low','🔻 거의 소진 ' + low]]; if(done) cs.push(['done','✔ 다 씀 ' + done]);
   if(!cs.some(c=>c[0] === mbTopFilter)) mbTopFilter = 'all';
   document.getElementById('topChips').innerHTML = all.length ? cs.map(([k,v])=>`<button type="button" class="${mbTopFilter === k ? 'on' : ''}" onclick="mbTopFilterSet('${k}')">${v}</button>`).join('') : '';
   let arr = mbTopFilter === 'done' ? all.filter(x=>x.i.done) : live;
-  if(mbTopFilter === 'warn') arr = arr.filter(x=>x.i.warn || x.i.late); if(mbTopFilter === 'low') arr = arr.filter(x=>x.i.left <= 2);
+  if(mbTopFilter === 'warn') arr = arr.filter(x=>x.i.warn || x.i.late); if(mbTopFilter === 'low') arr = arr.filter(x=>lowKeys.has(mbNorm(x.t.name)));
   arr = arr.slice().sort((a,b)=>((b.i.warn||b.i.late) - (a.i.warn||a.i.late)) || (a.i.dleft - b.i.dleft));
   body.innerHTML = arr.length ? '<div class="tp-grid">' + arr.map(({t,i})=>{
     const pct = Math.round(100 * i.left / Math.max(1, t.made)), w = i.warn || i.late;
-    return `<button type="button" class="tp-tile ${w ? 'warn' : ''} ${i.left <= 2 && !i.done ? 'low' : ''} ${mbTopSel === t.id ? 'sel' : ''} ${mbTopFresh === t.id ? 'flash' : ''}" onclick="mbTopPick('${t.id}')">${mbTopFresh === t.id ? '<span class="tp-nbadge">NEW</span>' : ''}${mbTopIcon(t.name)}<div class="tp-tn">${mbTopEsc(t.name)}</div><div class="tp-tc">${i.left}<small> / ${t.made}</small></div><div class="tp-bar"><i style="width:${pct}%"></i></div><div class="tp-td">${i.done ? '다 썼어요' : (t.ml ? t.ml + 'ml · ' : '') + (i.late ? '기한 지남' : (w ? '⏰ ' : '') + 'D-' + i.dleft)}</div></button>`;
+    return `<button type="button" class="tp-tile ${w ? 'warn' : ''} ${!i.done && lowKeys.has(mbNorm(t.name)) ? 'low' : ''} ${mbTopSel === t.id ? 'sel' : ''} ${mbTopFresh === t.id ? 'flash' : ''}" onclick="mbTopPick('${t.id}')">${mbTopFresh === t.id ? '<span class="tp-nbadge">NEW</span>' : ''}${mbTopIcon(t.name)}<div class="tp-tn">${mbTopEsc(t.name)}</div><div class="tp-tc">${i.left}<small> / ${t.made}</small></div><div class="tp-bar"><i style="width:${pct}%"></i></div><div class="tp-td">${i.done ? '다 썼어요' : (t.ml ? t.ml + 'ml · ' : '') + (i.late ? '기한 지남' : (w ? '⏰ ' : '') + 'D-' + i.dleft)}</div></button>`;
   }).join('') + '</div>' : (all.length ? '<p class="tp-empty">해당하는 토핑이 없어요</p>' : '');
   const t = mbTopLoad().find(x=>x.id === mbTopSel), dt = document.getElementById('topDetail');
   if(!t){ dt.hidden = true; dt.innerHTML = ''; return; }
