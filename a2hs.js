@@ -1,3 +1,17 @@
+/* 앱(안드로이드 /app/ 에서 들어온 화면, 아이폰 앱이 ?mbapp=1 로 연 글)에서는 유료 PDF(Etsy) 구매 링크를 숨김 — 스토어 결제 정책 */
+(function(){
+  try{
+    var inApp = /[?&]mbapp=1(&|$)/.test(location.search) || /^android-app:\/\/com\.meokboapa\.app/.test(document.referrer || '') || /^\/app(\/|$)/.test(location.pathname);
+    try{ inApp = inApp || sessionStorage.getItem('mb_noetsy') === '1' || sessionStorage.getItem('mb_inapp') === '1';
+      if(inApp) sessionStorage.setItem('mb_noetsy','1'); }catch(e){}
+    if(!inApp) return;
+    var c = document.createElement('style');
+    c.textContent = 'a[href*="etsy.com"]{display:none!important}';
+    var w = document.createElement('style');
+    w.textContent = 'div:has(> b + br + a[href*="etsy.com"]){display:none!important}';
+    var h = document.head || document.documentElement; h.appendChild(c); h.appendChild(w);
+  }catch(e){}
+})();
 /* 홈 화면에 추가 안내 — 정적 페이지는 '앱 열기' 버튼 아래 카드, 앱 본체는 하단 배너(닫으면 14일 숨김) */
 (function(){
   try{

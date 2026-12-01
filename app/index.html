@@ -60,7 +60,7 @@
 
   gtag('config', 'G-SW46FNYKKJ', MB_INTERNAL ? { traffic_type: 'internal' } : {});
   /* 해외(한국 시간대가 아닌) 접속이면 해외용 안내를 보여줍니다 */
-  window.MB_ABROAD = (function(){ try{ var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'; return tz!=='Asia/Seoul'; }catch(e){ return false; } })();
+  window.MB_ABROAD = (function(){ try{ if(/^\/app(\/|$)/.test(location.pathname)){ try{ sessionStorage.setItem('mb_noetsy','1'); }catch(x){} return false; } var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'; return tz!=='Asia/Seoul'; }catch(e){ return false; } })();
 </script>
 <style>
   :root{
