@@ -1,6 +1,7 @@
+# 다른 사이트에서는 우리 화면을 끼워 넣지 못하게 막고, 우리 앱(아이폰 capacitor://localhost, 안드로이드 http://localhost) 안에서만 허용
 /*
   X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self' capacitor://localhost http://localhost
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
