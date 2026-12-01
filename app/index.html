@@ -7591,7 +7591,7 @@ function ingredientSearchHint(query){
   if(!matched.size) return '';
   const onlyBase = [...matched].every(n=>SEARCH_BASE_NAMES.indexOf(n)>=0);
   if(onlyBase){
-    return `<b>${[...matched].join(', ')}</b>은(는) 거의 모든 레시피의 바탕이라 이것만으로는 좁혀지지 않아요.
+    return `<b>${[...matched].join(', ')}</b>${hasJongKo([...matched].pop())?'은':'는'} 거의 모든 레시피의 바탕이라 이것만으로는 좁혀지지 않아요.
       같이 넣을 재료를 하나만 더 적어보세요 — 예를 들어 <b>쌀 소고기</b>처럼요.`;
   }
   return '';
@@ -10059,7 +10059,7 @@ function mbTopShopHtml(stage, day){
 function mbTopQuick(btn, enc){
   const inp = btn.parentNode.querySelector('input'), name = decodeURIComponent(enc);
   if(!mbTopAdd(name, inp.value)){ showShareToast('개수를 확인해 주세요'); return; }
-  btn.parentNode.innerHTML = '✓ 보관실에 담았어요'; showShareToast(name + ' 을(를) 보관실에 담았어요');
+  btn.parentNode.innerHTML = '✓ 보관실에 담았어요'; showShareToast(eulReul(name) + ' 보관실에 담았어요');
 }
 function mbTopClose(){ const s = document.getElementById('topSheet'); if(s) s.remove(); try{ mbTopChipsRefresh(); }catch(e){} }
 let mbTopJustSaved = false, mbTopSavedTimer = null;
