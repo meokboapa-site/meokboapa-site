@@ -376,6 +376,7 @@
   .nt-sh{background:#fff; width:100%; max-width:520px; border-radius:22px 22px 0 0; padding:22px 20px calc(20px + env(safe-area-inset-bottom));}
   .nt-done{font-size:12px; font-weight:800; color:var(--moss);} .nt-sh h3{font-size:19px; font-weight:900; color:var(--moss-deep); margin:8px 0 6px;} .nt-sh p{font-size:13.5px; line-height:1.6; color:var(--ink-soft); margin:0; word-break:keep-all;}
   .nt-yes,.nt-no{display:block; width:100%; border:0; border-radius:12px; font-family:inherit; font-weight:800; cursor:pointer;} .nt-yes{background:var(--moss); color:#fff; padding:14px; margin-top:16px; font-size:15px;} .nt-no{background:none; color:var(--ink-soft); padding:12px; margin-top:4px; font-size:13px;}
+  .nt-foot{border-top:1px solid var(--line); margin-top:6px; padding-top:8px; text-align:center; font-size:11px; color:var(--ink-soft);} .nt-stop{display:block; margin:0 auto; border:0; background:none; font-family:inherit; font-size:11px; color:var(--ink-soft); text-decoration:underline; padding:8px 12px; cursor:pointer;}
   .nt-bar{display:flex; align-items:center; gap:10px; background:var(--apricot-soft); border:1px solid var(--apricot); border-radius:14px; padding:11px 12px; margin:10px 18px; flex-shrink:0;} .nt-bar div{flex:1; font-size:12.5px; line-height:1.45; color:var(--moss-deep);} .nt-bar b{display:block;} .nt-bar button{border:0; border-radius:12px; background:var(--apricot); color:#fff; font-family:inherit; font-weight:800; font-size:13px; padding:9px 16px; min-height:40px; cursor:pointer;}
   .amount-box{background:var(--apricot-soft); border-radius:10px; padding:10px 14px; font-size:13px; margin-top:8px; line-height:1.5;}
   .amount-box .water{font-weight:700; color:var(--warn);}
@@ -10178,8 +10179,8 @@ function mbNotiKick(){ if(!mbNotiPlugin()) return; clearTimeout(_mbNotiT); _mbNo
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); mbNotiBar(); try{ mbTopChipsRefresh(); }catch(e){} } });
 setTimeout(()=>{ mbNotiKick(); }, 1500);
 /* 알림 켜기 안내 — 필요한 순간(큐브를 담은 직후·시작일 저장 직후)과 보관실 위 한 줄.
-   휴대폰 허용 창은 '알림 받기'·'켜기'를 눌러야 떠요. 알림이 꺼져 있을 때만, 상황(큐브·시작일)마다 따로
-   처음 한 번 + 7일 뒤 한 번까지. 설정에서 켜고 끈 적이 있으면 상황마다 한 번만. 앱에서만 보여요. */
+   휴대폰 허용 창은 '알림 받기'·'켜기'를 눌러야 떠요. 알림이 꺼져 있을 때만 떠요. 시작일은 새로 저장할 때마다,
+   큐브는 처음 1번 + 7일 뒤 1번. '다시 묻지 않기'를 누르면 안내창은 더 안 떠요(보관실 켜기 줄은 유지). 앱에서만 보여요. */
 var MB_NOTI_ASK_KEY = 'mb_noti_ask';
 async function mbNotiPerm(){ const LN = mbNotiPlugin(); if(!LN) return ''; try{ return (await LN.checkPermissions()).display; }catch(e){ return ''; } }
 function mbNotiTimeKo(t){ if(t === '18:00') return '저녁 6시'; const [h, m] = t.split(':').map(Number); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (m ? ' ' + m + '분' : ''); }
@@ -10193,10 +10194,12 @@ async function mbNotiEnable(){
 }
 async function mbNotiAsk(from, name){
   if(!mbNotiPlugin()) return;
-  let all = {}, a, max;
-  try{ all = JSON.parse(localStorage.getItem(MB_NOTI_ASK_KEY)||'{}') || {}; max = localStorage.getItem(MB_NOTI_KEY) ? 1 : 2; }catch(e){ return; }
+  let all = {}, a;
+  try{ all = JSON.parse(localStorage.getItem(MB_NOTI_ASK_KEY)||'{}') || {}; }catch(e){ return; }
+  if(all.stop) return;
   a = all[from] || {n: 0, at: 0};
-  if(a.n >= max || (a.n && Date.now() - a.at < 7 * 864e5)) return;
+  /* 시작일은 새로 넣을 때마다, 큐브는 자주 담으니 처음 1번 + 7일 뒤 1번 */
+  if(from === 'cube' && (a.n >= 2 || (a.n && Date.now() - a.at < 7 * 864e5))) return;
   if(mbNotiLoad().on && (await mbNotiPerm()) === 'granted') return;   /* 이미 켜져 있으면 안 물어봐요 */
   /* 시작일 저장: 앞으로 30일 안에 새 재료가 없으면(이미 지난 아기) 묻지 않아요 */
   if(from === 'start' && !Array.from({length: MB_NOTI_DAYS}, (_, k)=>mbNotiNewOn(mbAddDays(mbIsoToday(), k + 1))).some(Boolean)) return;
@@ -10208,11 +10211,16 @@ async function mbNotiAsk(from, name){
     <div class="nt-done">✓ ${cube ? mbTopEsc(name) + ' 보관실에 담았어요' : '시작일을 저장했어요'}</div>
     <h3>${cube ? '기한 지나기 전에 알려드릴까요?' : '새 재료 전날에 알려드릴까요?'}</h3>
     <p>${cube ? '큐브 소비기한 이틀 전, 그리고 새 재료 전날(장보기)' : '새 재료 전날(장보기), 그리고 보관실 큐브의 소비기한 이틀 전'}<br>${when}에만 알려요.</p>
-    <button type="button" class="nt-yes">🔔 알림 받기</button><button type="button" class="nt-no">나중에</button></div>`;
+    <button type="button" class="nt-yes">🔔 알림 받기</button><button type="button" class="nt-no">나중에</button>
+    <div class="nt-foot">알림은 설정·정보에서 언제든 켜고 끌 수 있어요<button type="button" class="nt-stop">다시 묻지 않기</button></div></div>`;
   document.body.appendChild(bg);
   const t = document.getElementById('shareToast'); if(t) t.classList.remove('show');   /* 저장 말풍선이 버튼을 가리지 않게 */
   bg.querySelector('.nt-no').onclick = ()=>bg.remove();
   bg.querySelector('.nt-yes').onclick = ()=>{ bg.remove(); mbNotiEnable(); };
+  bg.querySelector('.nt-stop').onclick = ()=>{
+    all.stop = 1; try{ localStorage.setItem(MB_NOTI_ASK_KEY, JSON.stringify(all)); }catch(e){}
+    bg.remove(); showShareToast('이 안내는 다시 안 띄워요 · 설정·정보에서 켤 수 있어요');
+  };
 }
 async function mbNotiBar(){
   if(!mbNotiPlugin()) return;
