@@ -1037,11 +1037,10 @@
 .home-grid .ts-main b,.home-grid .ts-shop b,.home-grid .fam-btn b{font-size:15px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .home-grid .ts-main,.home-grid .tp-open{position:relative}
 .home-grid .ts-main:has(.hbs),.home-grid .tp-open:has(.hbs){padding-top:38px}.home-grid .tp-open:has(.hb+.hb){padding-top:60px}
-.hbs{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
-.hb{display:flex;align-items:center;gap:3px;max-width:100%;box-sizing:border-box;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.hbs{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
+.hb{display:flex;align-items:center;justify-content:center;min-height:23px;gap:3px;max-width:100%;box-sizing:border-box;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;white-space:nowrap}
 .hb img{width:18px;height:18px;object-fit:contain;margin:-4px 1px -4px -3px;flex:none}.hb span{flex:none}.hb .hbn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .hb.red{background:#C0391B;color:#fff}.hb.org{background:#FBDDD3;color:#8A2A12}.hb.yel{background:#FFE9A8;color:#4A3500}.hb.grn{background:#DCEFD9;color:#24512A}
-.profile-form input.noti-time{flex:0 0 auto;width:auto;font:inherit;font-size:13px;border:1px solid #D8D2C4;border-radius:10px;padding:5px 8px;background:#fff;color:#2F3A32}
 .home-grid .ts-sub{font-size:11.5px;font-weight:600;color:var(--ink-soft)}.home-grid .ts-sub.warn{color:#B5542F;font-weight:700}
 
 .tp-grid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
@@ -3556,14 +3555,12 @@ function renderProfileBar(editing){
       <div class="pf-row"><label>기본 간</label><div class="ratio-btns" id="pfSalt"></div></div>
       <div class="pf-row"><label>손질 방식</label><div class="ratio-btns" id="pfPrep"></div></div>
       <label class="sp-norest pf-norest"><input type="checkbox" id="pfNoRest" ${MB_NOREST?'checked':''}><span><b>일요일에도 새 재료 넣기</b><small>일요일에 여는 소아과가 가까우면 켜세요. 쉬는 날이 빠지고 뒤 일정이 당겨져요. 초기·중기·후기에 모두 적용돼요.</small></span></label>
-      ${mbNotiPlugin() ? '<div class="pf-row"><label>휴대폰 알림</label><div class="ratio-btns" id="mbNotiBtns"></div></div><div class="pf-hint" id="mbNotiNote">큐브 소비기한 이틀 전과 새 재료 전날에 알려드려요. 누르면 바로 적용돼요.</div>' : ''}
       <button class="profile-save-btn" id="pfSaveBtn">저장</button>
     </div>${hasAny?'':er}</div>`;
     const draft = {saltPref:appSettings.saltPref, prepPref:appSettings.prepPref};
     const tog=(id,key,opts)=>{ const w=document.getElementById(id); const draw=()=>{ w.innerHTML=''; opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='ratio-btn'+(draft[key]===o?' active':''); b.textContent=o; b.onclick=()=>{ draft[key]=o; draw(); }; w.appendChild(b); }); }; draw(); };
     tog('pfSalt','saltPref',["무염","저염"]);
     tog('pfPrep','prepPref',["직접손질","손질된재료"]);
-    mbNotiSettingsUI();
     wrap.querySelectorAll('.pf-x').forEach(x=>{ x.onclick=()=>{ document.getElementById(x.dataset.x).value=''; x.remove(); }; });
     document.getElementById('pfSaveBtn').onclick=()=>saveProfile(draft);
   }
@@ -9972,27 +9969,6 @@ async function mbNotiApply(LN){
 }
 function mbNotiSync(){ const LN = mbNotiPlugin(); if(!LN) return Promise.resolve(); _mbNotiQ = (_mbNotiQ || Promise.resolve()).then(()=>mbNotiApply(LN)).catch(()=>{}); return _mbNotiQ; }
 function mbNotiKick(){ if(!mbNotiPlugin()) return; clearTimeout(_mbNotiT); _mbNotiT = setTimeout(mbNotiSync, 800); }
-function mbNotiSettingsUI(){
-  const box = document.getElementById('mbNotiBtns'), LN = mbNotiPlugin(); if(!box || !LN) return;
-  const set = mbNotiLoad(); box.innerHTML = '';
-  [['끄기', false], ['켜기', true]].forEach(([label, on])=>{
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ratio-btn' + (set.on === on ? ' active' : ''); b.textContent = label;
-    b.onclick = async ()=>{
-      if(on){
-        let ok = false; try{ ok = (await LN.requestPermissions()).display === 'granted'; }catch(e){}
-        if(!ok){ const m = document.getElementById('mbNotiNote'); if(m) m.textContent = '휴대폰 설정에서 이 앱의 알림을 허용한 뒤 다시 켜주세요'; return; }
-      }
-      mbNotiSave({on, time: mbNotiLoad().time}); mbNotiSettingsUI(); mbNotiSync();
-      try{ gtag('event', 'noti_toggle', {on: on ? 1 : 0}); }catch(e){}
-    };
-    box.appendChild(b);
-  });
-  if(set.on){
-    const t = document.createElement('input'); t.type = 'time'; t.className = 'noti-time'; t.value = set.time; t.setAttribute('aria-label', '알림 시간');
-    t.onchange = ()=>{ if(t.value){ mbNotiSave({on: true, time: t.value.slice(0,5)}); mbNotiSync(); } };
-    box.appendChild(t);
-  }
-}
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); try{ mbTopChipsRefresh(); }catch(e){} } });
 setTimeout(()=>{ mbNotiKick(); }, 1500);
 function mbTopBtnHtml(){
