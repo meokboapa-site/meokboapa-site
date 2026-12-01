@@ -10026,8 +10026,8 @@ function mbNotiKick(){ if(!mbNotiPlugin()) return; clearTimeout(_mbNotiT); _mbNo
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); mbNotiBar(); try{ mbTopChipsRefresh(); }catch(e){} } });
 setTimeout(()=>{ mbNotiKick(); }, 1500);
 /* 알림 켜기 안내 — 필요한 순간(큐브를 담은 직후·시작일 저장 직후)과 보관실 위 한 줄.
-   휴대폰 허용 창은 '알림 받기'·'켜기'를 눌러야 떠요. 설정에서 켜고 끄기를 이미 고른 사람에겐 안내창을 안 띄우고,
-   안내창은 처음 한 번 + 7일 뒤 한 번까지만. 앱에서만 보여요. */
+   휴대폰 허용 창은 '알림 받기'·'켜기'를 눌러야 떠요. 알림이 꺼져 있을 때만, 상황(큐브·시작일)마다 따로
+   처음 한 번 + 7일 뒤 한 번까지. 설정에서 켜고 끈 적이 있으면 상황마다 한 번만. 앱에서만 보여요. */
 var MB_NOTI_ASK_KEY = 'mb_noti_ask';
 async function mbNotiPerm(){ const LN = mbNotiPlugin(); if(!LN) return ''; try{ return (await LN.checkPermissions()).display; }catch(e){ return ''; } }
 function mbNotiTimeKo(t){ if(t === '18:00') return '저녁 6시'; const [h, m] = t.split(':').map(Number); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (m ? ' ' + m + '분' : ''); }
@@ -10041,13 +10041,15 @@ async function mbNotiEnable(){
 }
 async function mbNotiAsk(from, name){
   if(!mbNotiPlugin()) return;
-  let a = {n: 0, at: 0};
-  try{ if(localStorage.getItem(MB_NOTI_KEY)) return; a = Object.assign(a, JSON.parse(localStorage.getItem(MB_NOTI_ASK_KEY)||'{}')); }catch(e){ return; }
-  if(a.n >= 2 || (a.n === 1 && Date.now() - a.at < 7 * 864e5)) return;
+  let all = {}, a, max;
+  try{ all = JSON.parse(localStorage.getItem(MB_NOTI_ASK_KEY)||'{}') || {}; max = localStorage.getItem(MB_NOTI_KEY) ? 1 : 2; }catch(e){ return; }
+  a = all[from] || {n: 0, at: 0};
+  if(a.n >= max || (a.n && Date.now() - a.at < 7 * 864e5)) return;
+  if(mbNotiLoad().on && (await mbNotiPerm()) === 'granted') return;   /* 이미 켜져 있으면 안 물어봐요 */
   /* 시작일 저장: 앞으로 30일 안에 새 재료가 없으면(이미 지난 아기) 묻지 않아요 */
   if(from === 'start' && !Array.from({length: MB_NOTI_DAYS}, (_, k)=>mbNotiNewOn(mbAddDays(mbIsoToday(), k + 1))).some(Boolean)) return;
   if((await mbNotiPerm()) === 'denied' || document.getElementById('notiAsk')) return;
-  try{ localStorage.setItem(MB_NOTI_ASK_KEY, JSON.stringify({n: a.n + 1, at: Date.now()})); }catch(e){ return; }
+  try{ all[from] = {n: a.n + 1, at: Date.now()}; localStorage.setItem(MB_NOTI_ASK_KEY, JSON.stringify(all)); }catch(e){ return; }
   const when = mbNotiTimeKo(mbNotiLoad().time), cube = from === 'cube';
   const bg = document.createElement('div'); bg.id = 'notiAsk'; bg.className = 'nt-bg';
   bg.innerHTML = `<div class="nt-sh" role="dialog" aria-modal="true" aria-label="알림 켜기">
