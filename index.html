@@ -4011,7 +4011,7 @@ function openDogamSheet(name, root){
     triedSet.delete(name); try{ localStorage.setItem('triedIngredients', JSON.stringify([...triedSet])); }catch(e){}
     delete dogamLog[name]; dgSave();
     const c = document.getElementById('card-'+name); const b = c && c.querySelector('.tried-btn'); if(b) b.classList.remove('on');
-    refreshTriedBorders(); refresh(); dgToast(it[1]+'을(를) 먹어본 목록에서 뺐어요');
+    refreshTriedBorders(); refresh(); dgToast(eulReul(it[1])+' 먹어본 목록에서 뺐어요');
   };
 }
 /* DOGAM_END js */
@@ -4504,7 +4504,7 @@ function shopMakeHtml(stage, day){
   const m = shopMakePlan(stage, day); if(!m) return '';
   const unit = m.gmin===m.gmax ? m.gmin+'g' : m.gmin+'~'+m.gmax+'g';
   const partsTxt = Object.keys(m.parts).length ? `<div class="mk-row"><span>재료별 총량</span><b>${Object.keys(m.parts).map(k=>k+' '+m.parts[k]+'g').join(' · ')}</b></div>` : '';
-  const nf = false && m.noFreeze.length ? `<div class="mk-note">❄️ <b>${m.noFreeze.join('·')}</b>은 큐브로 얼리지 않아요 — 그날 먹을 만큼만 따로 준비해요.</div>` : '';
+  const nf = false && m.noFreeze.length ? `<div class="mk-note">❄️ <b>${m.noFreeze.join('·')}</b>${hasJongKo(m.noFreeze[m.noFreeze.length-1])?'은':'는'} 큐브로 얼리지 않아요 — 그날 먹을 만큼만 따로 준비해요.</div>` : '';
   return `<div class="shop-make"><b>${mbIc('cube')} 이번 주 만들 양</b>
     <div class="mk-row"><span>하루 ${m.meals}끼 × ${m.days}일</span><b>한 끼 분량 소분 ${m.portions}개</b></div>
     <div class="mk-row"><span>한 끼 ${unit} 기준</span><b>총 약 ${m.total}g</b></div>${partsTxt}${nf}
@@ -4683,7 +4683,7 @@ function buildStartPage(container){
       <div class="sp-day">${isNow?'<span class="sp-nowtag">오늘</span>':''}<b>${d0===d1?d0:`${d0}~${d1}`}</b><i>일차</i><i class="sp-wd">${startWeekdays(st)}</i>${weaningStart?`<em>${startStepDates(i)}</em>`:''}</div>
       <div class="sp-body">
         <div class="sp-name">${st.title}${isNow?'<span class="sp-badge">오늘</span>':''}</div>
-        <div class="sp-new">${st.rest?`<span class="sp-resttag">쉬는 날</span> 새 재료 없음`:st.test?`<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b> · 새 채소는 쉬어요`:`${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b>${st.keep?` · ${st.keep}와 같이`:''}`}</div>
+        <div class="sp-new">${st.rest?`<span class="sp-resttag">쉬는 날</span> 새 재료 없음`:st.test?`<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b> · 새 채소는 쉬어요`:`${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b>${st.keep?` · ${gwaWa(st.keep)} 같이`:''}`}</div>
         ${startAmountHtml(st)}
         ${st.parts.length>1?`<div class="sp-meal">${startMealOf(i)}</div>`:''}
         <div class="sp-why">${st.why}</div>
@@ -4987,10 +4987,10 @@ function cmbScore(e, v, p, ctx){
   let s = 0, why = null;
   if(CMB.sweetE.includes(e) && CMB.bitterV.includes(v)){ s += 3; why = why || `${e}의 단맛이 ${v}의 쓴맛을 잡아줘요`; }
   if(e==='감자' && CMB.sweetV.includes(v)){ s += 2; why = why || `담백한 감자에 ${v}의 단맛을 더해요`; }
-  if(p && CMB.fish.includes(p) && CMB.mildV.includes(v)){ s += 3; why = why || `순한 ${v}가 ${p}의 비린 맛을 눌러줘요`; }
+  if(p && CMB.fish.includes(p) && CMB.mildV.includes(v)){ s += 3; why = why || `순한 ${iGa(v)} ${p}의 비린 맛을 눌러줘요`; }
   if(p && !CMB.fish.includes(p) && CMB.vitC.includes(v)){ s += 2; why = why || `${v}의 비타민C가 ${p}·소고기의 철분 흡수를 도와요`; }
   if(!p && CMB.vitC.includes(v)){ s += 1; why = why || `${v}의 비타민C가 소고기 철분 흡수를 도와요`; }
-  if(MOD_CLASS.fruit.includes(v)){ s += 1; why = why || `새콤달콤한 ${v}가 고기 맛을 부드럽게 해줘요`; }
+  if(MOD_CLASS.fruit.includes(v)){ s += 1; why = why || `새콤달콤한 ${iGa(v)} 고기 맛을 부드럽게 해줘요`; }
   L.forEach(n=>{ if(ctx.usedToday.includes(n)) s -= 4; if(ctx.yesterday.includes(n)) s -= 1.5; });
   return {s, why};
 }
@@ -6474,7 +6474,7 @@ function openDividerModal(){
     <button class="modal-close" onclick="closeModal()">✕</button>
     <button class="modal-back" type="button" onclick="clearAllStepTimers(); openDividerSheet();">‹ 칸막이 다시 보기</button>
     <h2>밥솥(칸막이)로 한번에 만들기</h2>
-    <p class="sec-sub">담은 ${dividerCart.length}칸를 한 번에 쪄서 최대 3끼 분량을 확보해요.</p>
+    <p class="sec-sub">담은 ${dividerCart.length}칸을 한 번에 쪄서 최대 3끼 분량을 확보해요.</p>
     <div class="dbox warn"><span class="dbox-label">고압 모드 주의</span>고압으로 하면 배죽이 묽을 때 압력추로 물이 튈 수 있어요. 고압을 쓰고 싶다면 물기가 적은 2~3배죽(완료기·일반식처럼 되직한 농도)일 때만 사용하고, 그 외엔 무압 모드를 권장해요. (쿠쿠 트윈프레셔 등 실사용 기준 — 밥솥 기종마다 조리 시간은 조금씩 다를 수 있어요)</div>
     ${potLinksHtml ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${potLinksHtml}</div>` : ''}
     ${compartmentsHtml}
@@ -6939,7 +6939,7 @@ function buildToppingSteps(prep, amounts){
   steps.push({icon:ICON_MICROWAVE(34,25), cap:"전자레인지로 데울 때: 뚜껑을 살짝 열고 30초씩 끊어 데우며 중간중간 저어주기 — 부분적으로 뜨거운 곳이 생겨요"});
   steps.push({icon:"🍲", cap:"중탕으로 데울 때: 용기째 찬물에 넣고(물은 용기 절반 높이) 불을 켜요 — 끓는 물에 바로 넣으면 유리가 깨질 수 있어요. 끓기 시작하면 중약불로 꽁꽁 언 건 15분쯤, 냉장에서 녹인 건 5분쯤, 중간에 저어주기"});
   const mix = r.paste.concat(r.fruit, r.rawFinish, r.fat, r.finishOil, r.sauce, r.powder, r.liquid, r.coldDairy, r.meltDairy);
-  steps.push({icon:"🥄", cap:`골고루 섞고 손목 안쪽에 떨어뜨려 미지근한지 확인하기${mix.length?` — ${mix.join(', ')}${r.paste.length?"(따뜻한 물에 묽게 풀어서)":""}는 이때 소량만 섞어요`:""}. 먹다 남긴 건 다시 넣지 말고 버려요`});
+  steps.push({icon:"🥄", cap:`골고루 섞고 손목 안쪽에 떨어뜨려 미지근한지 확인하기${mix.length?` — ${mix.join(', ')}${r.paste.length?"(따뜻한 물에 묽게 풀어서)":""}${hasJongKo(mix[mix.length-1])?'은':'는'} 이때 소량만 섞어요`:""}. 먹다 남긴 건 다시 넣지 말고 버려요`});
   return steps;
 }
 /* 냄비는 두유제조기처럼 갈아주지 않아서, 초기·중기에 생쌀을 불려 그대로 끓이면 쌀알이 남습니다.
@@ -9901,7 +9901,7 @@ function mbTopShopHtml(stage, day){
     ${owned.map(o=>`<div class="mk-row"><span class="tp-nm">${mbTopIcon(o.n.name)}<span>${mbTopEsc(o.n.name)} <small>${o.n.d0}일차 새 재료</small></span></span><b>🧊 ${o.left}개 보유 · 새로 안 만들어도 돼요</b></div>`).join('')}
     ${todo.map(n=>`<div class="mk-row tp-new"><span class="tp-nm">${mbTopIcon(n.name)}<span>${mbTopEsc(n.name)} <small>${n.d0}일차 새 재료</small></span></span><span class="tp-q"><input type="number" inputmode="numeric" min="1" max="60" value="12" aria-label="만든 큐브 개수">개 <button type="button" onclick="mbTopQuick(this,'${encodeURIComponent(n.name)}')">만들었어요</button></span></div>`).join('')}
     ${liveAll.length ? '<div class="mk-row" style="display:block"><span>지금 보관실에 있는 것 ' + liveAll.length + '종</span><div class="tp-have">' + liveAll.map(x=>`<span class="${x.i.warn || x.i.late ? 'warn' : ''}">${mbTopIcon(x.t.name)}${mbTopEsc(x.t.name)} 🧊${x.i.left}</span>`).join('') + '</div></div>' : ''}
-    ${skip.length ? '<div class="mk-note">🥄 <b>' + skip.map(mbTopEsc).join('·') + '</b>은 얼리지 않아요 — 테스트하는 날 그날 먹을 만큼만 준비해요.</div>' : ''}
+    ${skip.length ? '<div class="mk-note">🥄 <b>' + skip.map(mbTopEsc).join('·') + '</b>' + (hasJongKo(skip[skip.length-1])?'은':'는') + ' 얼리지 않아요 — 테스트하는 날 그날 먹을 만큼만 준비해요.</div>' : ''}
     ${todo.length ? '<small>새 재료는 미리 토핑으로 만들어 큐브로 얼려두면 ' + (mbTopLifeDays()/7) + '주 정도 쓸 수 있어요. 만든 개수를 적어두면 보관실에서 남은 개수와 소비기한을 챙겨드려요. ' + cube + '</small>' : ''}</div>`;
 }
 function mbTopQuick(btn, enc){
@@ -9953,7 +9953,7 @@ function mbTopUse(enc){
 }
 function mbTopFeedOnly(enc){
   const name = decodeURIComponent(enc);
-  if(!mbDogamName(name)){ showShareToast(name+'은(는) 얼리지 않는 재료예요'); return; }
+  if(!mbDogamName(name)){ showShareToast(eunNun(name)+' 얼리지 않는 재료예요'); return; }
   showShareToast(name+' 오늘 먹임 기록'+mbDogamFeed(name));
 }
 function mbTopMake(enc){
@@ -10310,7 +10310,7 @@ function openCallConfirm(num, label){
     box.innerHTML = `
       <div class="lc-title">${num}</div>
       ${sub}
-      <div class="lc-sub">지금 보고 계신 기기에서는 전화를 걸 수 없어요.<br>휴대폰으로 <b>${num}</b>을 눌러주세요.</div>
+      <div class="lc-sub">지금 보고 계신 기기에서는 전화를 걸 수 없어요.<br>휴대폰으로 <b>${num}</b>${/[013678]$/.test(num)?'을':'를'} 눌러주세요.</div>
       <div class="lc-btns">
         <button class="lc-btn go" type="button" id="lcGo">닫기</button>
       </div>`;
