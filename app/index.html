@@ -714,6 +714,8 @@
   font-weight:900;border-radius:99px;padding:2px 8px;vertical-align:2px;}
 .startpage .sp-new{font-size:11.5px;line-height:1.5;color:var(--ink-soft);margin-bottom:5px;}
 .startpage .sp-new b{color:var(--moss-deep);font-weight:900;}
+.startpage .sp-newsub{display:block;margin-top:3px;word-break:keep-all;}.startpage .mb-nw{white-space:nowrap;}
+.startpage .sp-new .mb-nw{display:inline-block;padding-top:3px;}
 .startpage .sp-buy{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
 .startpage .sp-meal{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
 .startpage .sp-amt{display:flex;align-items:center;gap:8px;margin:2px 0 4px;}
@@ -4832,9 +4834,9 @@ function buildStartPage(container){
       <div class="sp-day">${isNow?'<span class="sp-nowtag">오늘</span>':''}<b>${d0===d1?d0:`${d0}~${d1}`}</b><i>일차</i><i class="sp-wd">${startWeekdays(st)}</i>${weaningStart?`<em>${startStepDates(i)}</em>`:''}</div>
       <div class="sp-body">
         <div class="sp-name">${st.title}${isNow?'<span class="sp-badge">오늘</span>':''}</div>
-        <div class="sp-new">${st.rest?`<span class="sp-resttag">쉬는 날</span> 새 재료 없음`:st.test?`<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b> · 새 채소는 쉬어요`:`${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b>${st.keep?` · ${gwaWa(st.keep)} 같이`:''}`}</div>
+        <div class="sp-new">${st.rest?`<span class="sp-resttag">쉬는 날</span> 새 재료 없음`:st.test?`<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}<span class="mb-nw">새 재료 <b>${st.add}</b></span><span class="sp-newsub">새 채소는 쉬어요</span>`:`${mbNewBadge(st, isNow ? day : null)}<span class="mb-nw">새 재료 <b>${st.add}</b></span>${st.keep?`<span class="sp-newsub">${gwaWa(st.keep)} 같이</span>`:''}`}</div>
         ${startAmountHtml(st)}
-        ${st.parts.length>1?`<div class="sp-meal">${startMealOf(i)}</div>`:''}
+        ${st.parts.length>1?`<div class="sp-meal">${startMealOf(i).split(' · ').map(p=>`<span class="mb-nw">${p}</span>`).join(' · ')}</div>`:''}
         <div class="sp-why">${st.why}</div>
         ${st.how?`<div class="sp-how"><b>이렇게 넣어요</b> ${st.how}</div>`:''}
         ${st.tip?`<div class="sp-tip">💡 ${st.tip}</div>`:''}
@@ -5194,7 +5196,7 @@ function mealLine(meal, baseName, base, top, html, beef){
   const parts = beef ? [`쌀미음 ${base-beef}`, `소고기 ${beef}`] : [`${baseName} ${base}`]; parts.push(`${nb('e', meal.e)} ${top}`, `${nb('v', meal.v)} ${top}`);
   if(meal.p) parts.push(`${nb('p', meal.p)} ${top}`);
   if(meal.extra) parts.push(html ? `<b class="mp-new">${meal.extra}★</b> 10~15` : `${meal.extra}★ 10~15`);
-  return parts.join(' · ');
+  return (html ? parts.map(p=>`<span class="mb-nw">${p}</span>`) : parts).join(' · ');   /* 재료와 양이 줄에서 갈라지지 않게 */
 }
 function midSlotsOfDay(day){ return midDay(day).meals[0]; }
 function lateSlotsOfDay(day){ return lateDay(day).meals[0]; }
@@ -5253,8 +5255,8 @@ function midRowHtml(st, i, cur, day){
   const past = (cur !== null && i < cur) || (cur === null && day !== null && day > MID_LAST_DAY);
   const wd = st.d0===st.d1 ? midWeekdayOf(st.d0) : `${midWeekdayOf(st.d0)}~${midWeekdayOf(st.d1)}`;
   const m = midMealsOf(st);
-  let tag = st.rest ? `<span class="sp-resttag">쉬는 날</span> 새 재료 없음 — 먹어본 재료로만`
-    : st.test ? `<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b> · 3일 동안 다른 새 재료 X`
+  let tag = st.rest ? `<span class="sp-resttag">쉬는 날</span> 새 재료 없음<span class="sp-newsub">먹어본 재료로만</span>`
+    : st.test ? `<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}<span class="mb-nw">새 재료 <b>${st.add}</b></span><span class="sp-newsub">3일 동안 다른 새 재료 X</span>`
     : `<span class="mp-kind k-${st.kind}">${MID_KIND[st.kind]}</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b>`;
   let kindChip = ''; { const km = /<span class="mp-kind[^>]*>.*?<\/span> ?/.exec(tag); if(km){ kindChip = km[0].trim(); tag = tag.replace(km[0], ''); } }
   const flags = [
@@ -5557,10 +5559,10 @@ function lateRowHtml(st, i, cur, day){
   const past = (cur !== null && i < cur) || (cur === null && day !== null && day > LATE_LAST_DAY);
   const wd = st.d0===st.d1 ? lateWeekdayOf(st.d0) : `${lateWeekdayOf(st.d0)}~${lateWeekdayOf(st.d1)}`;
   const m = lateMealsOf(st);
-  let tag = st.rest ? `<span class="sp-resttag">쉬는 날</span> 새 재료 없음 — 먹어본 재료로만`
-    : st.test ? `<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b> · 3일 동안 다른 새 재료 X`
+  let tag = st.rest ? `<span class="sp-resttag">쉬는 날</span> 새 재료 없음<span class="sp-newsub">먹어본 재료로만</span>`
+    : st.test ? `<span class="sp-testtag">알레르기 테스트</span> ${mbNewBadge(st, isNow ? day : null)}<span class="mb-nw">새 재료 <b>${st.add}</b></span><span class="sp-newsub">3일 동안 다른 새 재료 X</span>`
     : st.kind==='finger' ? `<span class="mp-kind k-fruit">자기주도</span> 새 재료 없음 · <b>새 질감</b>`
-    : st.kind==='base' ? `<span class="mp-kind k-energy">밥 단계</span> <b>${st.add}</b> — 새 재료 없이 질감만 바꿔요`
+    : st.kind==='base' ? `<span class="mp-kind k-energy">밥 단계</span> <b>${st.add}</b><span class="sp-newsub">새 재료 없이 질감만 바꿔요</span>`
     : `<span class="mp-kind k-${st.kind}">${LATE_KIND[st.kind]}</span> ${mbNewBadge(st, isNow ? day : null)}새 재료 <b>${st.add}</b>`;
   let kindChip = ''; { const km = /<span class="mp-kind[^>]*>.*?<\/span> ?/.exec(tag); if(km){ kindChip = km[0].trim(); tag = tag.replace(km[0], ''); } }
   return `<div class="sp-row${isNow?' now':''}${past?' past':''}${st.test?' test':''}${st.rest?' rest':''}">
