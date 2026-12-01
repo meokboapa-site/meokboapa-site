@@ -90,7 +90,7 @@
   header p{color:var(--ink-soft); font-size:13.5px; margin:0; line-height:1.6;}
   .share-btn{margin-top:12px; background:var(--moss); color:#fff; border:none; padding:10px 16px; border-radius:100px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit;}
   .share-btn:active{background:var(--moss-deep);}
-  .share-toast{position:fixed; left:50%; bottom:calc(24px + var(--safe-b)); transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; padding:10px 18px; border-radius:100px; z-index:100; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;}
+  .share-toast{position:fixed; left:50%; bottom:calc(24px + var(--safe-b)); transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; padding:10px 18px; border-radius:100px; z-index:100001; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;}
   .share-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
   .trust-strip{max-width:560px; margin:2px auto 0; padding:0 20px;}
@@ -372,6 +372,11 @@
   .clear-btn{background:none; border:none; color:var(--ink-soft); font-size:11.5px; text-decoration:underline; cursor:pointer;}
   .rx-clear-row{text-align:right; margin:2px 0 4px;} .rx-clear-row[hidden]{display:none;} .rx-clear-row .clear-btn{padding:8px 2px;}
 
+  .nt-bg{position:fixed; inset:0; background:rgba(30,30,25,.55); z-index:100000; display:flex; align-items:flex-end; justify-content:center;}
+  .nt-sh{background:#fff; width:100%; max-width:520px; border-radius:22px 22px 0 0; padding:22px 20px calc(20px + env(safe-area-inset-bottom));}
+  .nt-done{font-size:12px; font-weight:800; color:var(--moss);} .nt-sh h3{font-size:19px; font-weight:900; color:var(--moss-deep); margin:8px 0 6px;} .nt-sh p{font-size:13.5px; line-height:1.6; color:var(--ink-soft); margin:0; word-break:keep-all;}
+  .nt-yes,.nt-no{display:block; width:100%; border:0; border-radius:12px; font-family:inherit; font-weight:800; cursor:pointer;} .nt-yes{background:var(--moss); color:#fff; padding:14px; margin-top:16px; font-size:15px;} .nt-no{background:none; color:var(--ink-soft); padding:12px; margin-top:4px; font-size:13px;}
+  .nt-bar{display:flex; align-items:center; gap:10px; background:var(--apricot-soft); border:1px solid var(--apricot); border-radius:14px; padding:11px 12px; margin:10px 18px; flex-shrink:0;} .nt-bar div{flex:1; font-size:12.5px; line-height:1.45; color:var(--moss-deep);} .nt-bar b{display:block;} .nt-bar button{border:0; border-radius:12px; background:var(--apricot); color:#fff; font-family:inherit; font-weight:800; font-size:13px; padding:9px 16px; min-height:40px; cursor:pointer;}
   .amount-box{background:var(--apricot-soft); border-radius:10px; padding:10px 14px; font-size:13px; margin-top:8px; line-height:1.5;}
   .amount-box .water{font-weight:700; color:var(--warn);}
   .warnbox{background:#FBEAE0; border:1px solid var(--warn); border-radius:10px; padding:10px 14px; font-size:13px; color:var(--warn); margin-bottom:8px;}
@@ -3584,7 +3589,7 @@ function saveProfile(draft){
     if(babyProfile){ localStorage.setItem('babyProfile', JSON.stringify(babyProfile)); sessionStorage.setItem('babyProfile', JSON.stringify(babyProfile)); }
     else { localStorage.removeItem('babyProfile'); sessionStorage.removeItem('babyProfile'); }
   } catch(e){}
-  if((start||null) !== (weaningStart||null)) saveWeaningStart(start);
+  if((start||null) !== (weaningStart||null)){ saveWeaningStart(start); if(start) setTimeout(()=>mbNotiAsk('start'), 700); }
   if(draft){ appSettings.saltPref = draft.saltPref; appSettings.prepPref = draft.prepPref; saveAppSettings(); try{ renderSettingsRow(); }catch(e){} }
   const pnr = document.getElementById('pfNoRest'); if(pnr && pnr.checked !== !!MB_NOREST){ try{ mbSetNoRest(pnr.checked); }catch(e){} }
   try { famPushRoom(); } catch(e){}
@@ -4976,7 +4981,7 @@ function buildStartPage(container){
   `;
 
   const inp = document.getElementById('spStart');
-  mbDateBind(inp, saveWeaningStart, ()=>buildStartPage(container));
+  mbDateBind(inp, v=>{ saveWeaningStart(v); if(v) setTimeout(()=>mbNotiAsk('start'), 700); }, ()=>buildStartPage(container));
   bindStartDownloads(container);
   const clr = document.getElementById('spClear');
   if(clr) clr.onclick = ()=>{ saveWeaningStart(''); buildStartPage(container); };
@@ -10170,8 +10175,54 @@ async function mbNotiApply(LN){
 }
 function mbNotiSync(){ const LN = mbNotiPlugin(); if(!LN) return Promise.resolve(); _mbNotiQ = (_mbNotiQ || Promise.resolve()).then(()=>mbNotiApply(LN)).catch(()=>{}); return _mbNotiQ; }
 function mbNotiKick(){ if(!mbNotiPlugin()) return; clearTimeout(_mbNotiT); _mbNotiT = setTimeout(mbNotiSync, 800); }
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); try{ mbTopChipsRefresh(); }catch(e){} } });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ mbNotiKick(); mbNotiBar(); try{ mbTopChipsRefresh(); }catch(e){} } });
 setTimeout(()=>{ mbNotiKick(); }, 1500);
+/* 알림 켜기 안내 — 필요한 순간(큐브를 담은 직후·시작일 저장 직후)과 보관실 위 한 줄.
+   휴대폰 허용 창은 '알림 받기'·'켜기'를 눌러야 떠요. 설정에서 켜고 끄기를 이미 고른 사람에겐 안내창을 안 띄우고,
+   안내창은 처음 한 번 + 7일 뒤 한 번까지만. 앱에서만 보여요. */
+var MB_NOTI_ASK_KEY = 'mb_noti_ask';
+async function mbNotiPerm(){ const LN = mbNotiPlugin(); if(!LN) return ''; try{ return (await LN.checkPermissions()).display; }catch(e){ return ''; } }
+function mbNotiTimeKo(t){ if(t === '18:00') return '저녁 6시'; const [h, m] = t.split(':').map(Number); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (m ? ' ' + m + '분' : ''); }
+async function mbNotiEnable(){
+  const LN = mbNotiPlugin(); if(!LN) return false;
+  let p = await mbNotiPerm();
+  if(p !== 'granted' && p !== 'denied'){ try{ p = (await LN.requestPermissions()).display; }catch(e){ p = ''; } }
+  if(p !== 'granted'){ showShareToast('휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); return false; }
+  mbNotiSave({on: true, time: mbNotiLoad().time}); mbNotiSync(); mbNotiBar();
+  showShareToast('🔔 알림을 켰어요 · 설정·정보에서 바꿀 수 있어요'); return true;
+}
+async function mbNotiAsk(from, name){
+  if(!mbNotiPlugin()) return;
+  let a = {n: 0, at: 0};
+  try{ if(localStorage.getItem(MB_NOTI_KEY)) return; a = Object.assign(a, JSON.parse(localStorage.getItem(MB_NOTI_ASK_KEY)||'{}')); }catch(e){ return; }
+  if(a.n >= 2 || (a.n === 1 && Date.now() - a.at < 7 * 864e5)) return;
+  /* 시작일 저장: 앞으로 30일 안에 새 재료가 없으면(이미 지난 아기) 묻지 않아요 */
+  if(from === 'start' && !Array.from({length: MB_NOTI_DAYS}, (_, k)=>mbNotiNewOn(mbAddDays(mbIsoToday(), k + 1))).some(Boolean)) return;
+  if((await mbNotiPerm()) === 'denied' || document.getElementById('notiAsk')) return;
+  try{ localStorage.setItem(MB_NOTI_ASK_KEY, JSON.stringify({n: a.n + 1, at: Date.now()})); }catch(e){ return; }
+  const when = mbNotiTimeKo(mbNotiLoad().time), cube = from === 'cube';
+  const bg = document.createElement('div'); bg.id = 'notiAsk'; bg.className = 'nt-bg';
+  bg.innerHTML = `<div class="nt-sh" role="dialog" aria-modal="true" aria-label="알림 켜기">
+    <div class="nt-done">✓ ${cube ? mbTopEsc(name) + ' 보관실에 담았어요' : '시작일을 저장했어요'}</div>
+    <h3>${cube ? '기한 지나기 전에 알려드릴까요?' : '새 재료 전날에 알려드릴까요?'}</h3>
+    <p>${cube ? '큐브 소비기한 이틀 전, 그리고 새 재료 전날(장보기)' : '새 재료 전날(장보기), 그리고 보관실 큐브의 소비기한 이틀 전'}<br>${when}에만 알려요.</p>
+    <button type="button" class="nt-yes">🔔 알림 받기</button><button type="button" class="nt-no">나중에</button></div>`;
+  document.body.appendChild(bg);
+  const t = document.getElementById('shareToast'); if(t) t.classList.remove('show');   /* 저장 말풍선이 버튼을 가리지 않게 */
+  bg.querySelector('.nt-no').onclick = ()=>bg.remove();
+  bg.querySelector('.nt-yes').onclick = ()=>{ bg.remove(); mbNotiEnable(); };
+}
+async function mbNotiBar(){
+  if(!mbNotiPlugin()) return;
+  const off = !(mbNotiLoad().on && (await mbNotiPerm()) === 'granted');
+  const sum = document.getElementById('topSum'), old = document.getElementById('topNoti');
+  if(!off || !sum){ if(old) old.remove(); return; }
+  if(old) return;
+  const bar = document.createElement('div'); bar.id = 'topNoti'; bar.className = 'nt-bar';
+  bar.innerHTML = '<span aria-hidden="true">🔔</span><div><b>기한 알림이 꺼져 있어요</b>소비기한 이틀 전에 알려드려요</div><button type="button">켜기</button>';
+  bar.querySelector('button').onclick = ()=>mbNotiEnable();
+  sum.insertAdjacentElement('afterend', bar);
+}
 function mbTopBtnHtml(){
   const a = mbTopLoad().map(t=>({t, i: mbTopInfo(t)})).filter(x=>!x.i.done);
   return `<button type="button" class="fam-btn tp-open" onclick="mbTopOpen()"><small>보관실</small><b>${mbIc('cube')} ${a.length ? a.length + '종' : '기록하기'} ›</b><span class="ts-sub">${a.length ? '토핑·반찬·소스' : '만든 큐브 담기'}</span>${mbStoreBadgeHtml()}</button>`;
@@ -10204,6 +10255,7 @@ function mbTopQuick(btn, enc){
   const inp = btn.parentNode.querySelector('input'), name = decodeURIComponent(enc);
   if(!mbTopAdd(name, inp.value)){ showShareToast('개수를 확인해 주세요'); return; }
   btn.parentNode.innerHTML = '✓ 보관실에 담았어요'; showShareToast(eulReul(name) + ' 보관실에 담았어요');
+  setTimeout(()=>mbNotiAsk('cube', eulReul(name)), 700);
 }
 function mbTopClose(){ const s = document.getElementById('topSheet'); if(s) s.remove(); try{ mbTopChipsRefresh(); }catch(e){} }
 let mbTopJustSaved = false, mbTopSavedTimer = null;
@@ -10340,6 +10392,7 @@ function mbTopForm(){
   showShareToast('✓ ' + name + ' ' + Math.min(60, cnt) + '개 보관실에 담았어요');
   mbTopRender(); const b = document.getElementById('topBody'); if(b) b.scrollTop = 0; try{ mbTopChipsRefresh(); }catch(e){}
   setTimeout(()=>{ mbTopFresh = null; }, 2000);
+  setTimeout(()=>mbNotiAsk('cube', eulReul(name)), 900);
 }
 function mbTopRender(){
   const lowKeys = new Set(mbLowList(mbLiveTops()).map(g=>g.key));
@@ -10391,6 +10444,7 @@ function mbTopOpen(){
   bg.querySelector('#tpAddBtn').onclick = ()=>{ bg.querySelector('.fam-sh').classList.add('adding'); bg.querySelector('#tpAddBtn').hidden = true; bg.querySelector('#tpForm').hidden = false; bg.querySelector('#tpName').focus(); };
   bg.querySelector('#tpCancel').onclick = ()=>{ bg.querySelector('.fam-sh').classList.remove('adding'); bg.querySelector('#tpForm').hidden = true; bg.querySelector('#tpAddBtn').hidden = false; bg.querySelector('#tpName').value = ''; mbTopChk(); };
   mbTopMlPick(20); mbTopRender();
+  mbNotiBar();
 }
 /* ===== 이번 달 먹어본 재료 요약 (반응 기록 → 카드) ===== */
 function mbIsoToday(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
