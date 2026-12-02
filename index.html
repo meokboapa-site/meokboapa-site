@@ -1580,10 +1580,6 @@ const COUPANG_LINKS = {
   ],
   "실사용템_장난감책": [
     {label:"타이니러브 뉴 클래식 포레스트 모빌 (홀더·흑백모빌 포함) (출산 전) — 국민 모빌이라고 불러요 · 먹보 아빠는 필수템으로 꼽아요 · 흑백모빌이랑 홀더까지 같이 들어 있는 구성이에요", url:"https://link.coupang.com/a/iB9bG7Ti5k"},
-    {label:"헝겊책 (출산 전) — 돌 지난 지금도 제일 좋아해요 — 먹보 아빠네 베스트", url:"https://link.coupang.com/a/iitYX10lYO"},
-    {label:"아기 체육관 (출산 전) — 신생아부터 일어서기 전까지 써요", url:"https://link.coupang.com/a/iitKVaFh2O"},
-    {label:"초점책 (출산 전) — 엎드려 노는 터미타임 시기까지 계속 써요", url:"https://link.coupang.com/a/iitTtMlL52"},
-    {label:"초점 헝겊책 (출산 전) — 기기 전까지 잘 가지고 놀았어요", url:"https://link.coupang.com/a/iit4TC6ZMW"},
     {label:"동물 농장 사운드북 (어스본코리아) (처음 산 책) — 아기들이 좋아하는 동물 소리가 가득한 책이에요 · 제일 처음 산 책인데 지금도 잘 써요 · 같은 시리즈가 많아요", url:"https://link.coupang.com/a/iB1talXckK"},
     {label:"시원한 바닷가 사운드북 (어스본코리아) (사운드북) — 같은 어스본 사운드북 시리즈예요 · 이것도 지금까지 잘 쓰고 있어요", url:"https://link.coupang.com/a/iB2Ig49Pae"},
     {label:"시끌벅적 정글 사운드북 (어스본코리아) (사운드북) — 같은 어스본 사운드북 시리즈예요 · 이것도 지금까지 잘 쓰고 있어요", url:"https://link.coupang.com/a/iB2J0UkwlU"},
@@ -1844,7 +1840,11 @@ const PRODUCT_ACCENTS = ['#B5542F','#4B6B54','#8A6D3B','#3D6B8A'];
 /* 라벨의 '(초기부터)' 같은 표기로 시기 순서를 매깁니다 — 초기 → 중기 → 후기 → 돌 이후 → 19개월~ */
 const PRODUCT_STAGE_ORDER = [
   [/\(출산 전 준비\)/, -2, '출산 전'], [/\(신생아부터\)/, -1, '신생아'], [/\((초기[^)]*)\)/, 0, '초기'], [/\((중기[^)]*)\)/, 1, '중기'], [/\((후기[^)]*)\)/, 2, '후기'],
-  [/\((완료기[^)]*|돌 이후)\)/, 3, '돌 이후'], [/\(19개월부터\)/, 4, '19개월~']
+  [/\((완료기[^)]*|돌 이후)\)/, 3, '돌 이후'], [/\(19개월부터\)/, 4, '19개월~'],
+  /* 장난감·책·치발기·칫솔처럼 '초기·중기'로 나누기 애매한 항목 — 쓴 시기 표기를 그대로 배지로 */
+  [/\(출산 전\)/, -2, '출산 전'], [/\(생후 4~7개월[^)]*\)/, -1, '4~7개월'], [/\(터미타임\)/, -1, '터미타임'],
+  [/\(첫니부터\)/, 0, '첫니'], [/\(앉기 시작~\)/, 0, '앉기'], [/\((?:처음 산 책|사운드북)\)/, 0, '책'],
+  [/\(8~10개월~\)/, 1, '8개월~'], [/\(소근육 놀이\)/, 1, '소근육'], [/\(외출·차\)/, 1, '외출']
 ];
 function productStageOf(label){
   for(const [re, rank, name] of PRODUCT_STAGE_ORDER){ if(re.test(label||'')) return {rank, name}; }
@@ -1925,7 +1925,7 @@ function hubListHtml(key, title){
   links = links.map((l,i)=>({l,i,st:productStageOf(l.label)})).sort((a,b)=>a.st.rank-b.st.rank || a.i-b.i).map(x=>x.l);
   const rows = links.map(l=>{
     const label = String(l.label||'');
-    const name = label.split(' — ')[0].replace(/\s*\((?:[^)]*(?:초기|중기|후기|완료기|이후|부터|개월|~|준비))[^)]*\)\s*/g,' ').trim();
+    const name = label.split(' — ')[0].replace(/\s*\((?:[^)]*(?:초기|중기|후기|완료기|이후|부터|개월|~|준비))[^)]*\)\s*/g,' ').replace(/\s*\((?:출산 전|터미타임|처음 산 책|사운드북|소근육 놀이|외출·차)\)\s*/g,' ').trim();
     const st = productStageOf(label);
     const sub = (label.split(' — ')[1]||'').trim();
     const badge = st.name ? `<span class="hl-st s${st.rank}">${st.name}</span>` : '<span class="hl-st hl-none"></span>';
