@@ -3562,15 +3562,15 @@ function renderProfileBar(editing){
   const hasAny = !!((babyProfile && babyProfile.birthday) || weaningStart);
   const er = `<button type="button" class="er-strip" onclick="mbGoCare()"><b>${mbIc('siren')} 급할 때</b><span>목에 걸렸을 때 · 열날 때 병원 신호</span><i>›</i></button>`;
   let folded = false; try{ folded = localStorage.getItem('profileFolded') === '1'; }catch(e){}
-  if((hasAny || folded) && !editing){
+  if(!editing){
     const parts=[];
-    if(!hasAny) parts.push('<strong>우리 아이 설정</strong>');
+    if(!hasAny) parts.push(folded ? '<strong>우리 아이 설정</strong>' : '<strong>우리 아이 날짜로 맞추기</strong> · 생일·시작일을 넣으면 오늘 며칠째인지 보여드려요');
     if(babyProfile && babyProfile.birthday) parts.push(`<strong>생후 ${computeAgeMonths(babyProfile.birthday)}개월</strong>`);
     const day=mbStageLabelNow(); if(day) parts.push(`<strong>${day}</strong>`);
-    parts.push(`${appSettings.saltPref} · ${appSettings.prepPref}${MB_NOREST?' · 일요일 포함':''}`);
+    if(hasAny || folded) parts.push(`${appSettings.saltPref} · ${appSettings.prepPref}${MB_NOREST?' · 일요일 포함':''}`);
     wrap.innerHTML = `<div class="profile-wrap"><div class="profile-card">
       <div class="p-info">${parts.join(' · ')}</div>
-      <button class="profile-edit-btn" id="profileEditBtn">수정</button>
+      <button class="profile-edit-btn" id="profileEditBtn">${(hasAny||folded)?'수정':'설정하기'}</button>
     </div>${hasAny?`<div class="home-grid">${todayStripHtml()}${mbActionRowHtml()}</div>${mbMonthBtnHtml()}`:''}${er}</div>`;
     document.getElementById('profileEditBtn').onclick=()=>renderProfileBar(true);
   } else {
