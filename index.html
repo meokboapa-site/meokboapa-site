@@ -10435,7 +10435,11 @@ let famLastPull = 0;
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && famCode && Date.now() - famLastPull > 20000){ famLastPull = Date.now(); famPull().then(famRefreshRxDom); } });
 setInterval(()=>{ if(document.visibilityState === 'visible' && famCode){ famLastPull = Date.now(); famPull().then(famRefreshRxDom); } }, 60000);
 
-renderProfileBar(false);
+(function(){ var fromPdf=false; try{ fromPdf=/[?&]utm_source=pdf/.test(location.search); }catch(e){}
+  var has=!!((babyProfile&&babyProfile.birthday)||weaningStart);
+  renderProfileBar(fromPdf && !has);
+  if(fromPdf && !has){ var w=document.getElementById('profileBar'); var h=w&&w.querySelector('.pf-title'); if(h) h.insertAdjacentHTML('afterend','<div class="pf-hint" style="margin:0 0 10px">냉장고 PDF 보고 오셨군요. 이유식 시작한 날만 넣으면 오늘 며칠째인지, 오늘 뭘 먹일지 바로 보여드려요.</div>'); try{ gtag('event','pdf_qr_land'); }catch(e){} }
+})();
 famBoot();
 renderSettingsRow();
 applyProfileHighlight();
