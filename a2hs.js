@@ -80,7 +80,7 @@
         var b = document.createElement('div'); b.className = 'pc-app';
         b.innerHTML = '<button type="button" class="x" aria-label="닫기">✕</button><div class="hd"><img src="/icons/icon-192.png" alt=""><div><b>이유식노트 앱이 나왔어요</b><small>휴대폰에서 앱으로 받으면 더 편해요</small></div></div>'
           + '<div class="bt"><a class="ios" href="https://apps.apple.com/kr/app/id6834141266" target="_blank" rel="noopener">앱스토어에서 받기 (아이폰)</a>'
-          + '<a class="and" href="/tester/">Google Play 준비 중 <span>· 테스터 참여하기</span></a></div>';
+          + '<a class="and" href="/tester/">Google Play 준비 중 <span>· 테스터로 먼저 받기</span></a></div>';
         b.querySelector('.ios').addEventListener('click', function(){ ga('appstore_click', {where:'pc'}); });
         b.querySelector('.and').addEventListener('click', function(){ ga('tester_click', {where:'pc'}); });
         b.querySelector('.x').addEventListener('click', function(){ b.remove(); ga('appstore_close', {where:'pc'}); });
