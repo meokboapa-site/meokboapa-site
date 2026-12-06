@@ -573,7 +573,7 @@
 .carepage .cp-acc{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden;}
 .carepage .cp-head{display:flex;align-items:center;gap:9px;width:100%;padding:15px 16px;background:none;border:0;
   cursor:pointer;text-align:left;font-family:inherit;}
-.carepage .cp-head .ic{font-size:21px;line-height:1;}
+.carepage .cp-head .ic{font-size:21px;line-height:1;}.carepage .cp-head .ic img{width:30px;height:30px;display:block}
 .carepage .cp-head .tt{flex:1;min-width:0;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em;}
 .carepage .cp-head .ar{font-size:13px;color:var(--ink-soft);transition:transform .18s;}
 .carepage .cp-acc.open .cp-head .ar{transform:rotate(180deg);}
@@ -7905,6 +7905,7 @@ function openFeedbackModal(){
   try{ gtag('event','feedback_open',{where:where||'(none)'}); }catch(e){}
 }
 /* ===================== 응급처치·돌봄 ===================== */
+const CARE_IC = {choke:"siren","choke-child":"siren",fever:"fever",stool:"diaper",taeyeol:"lotion",shaken:"cry",checkup:"calendar",massage:"hands",wonder:"spiral",teeth:"tooth",blw:"blw",brush:"brush"};
 const CARE_PAGES = [
   {id:"choke", group:"urgent", icon:"🚨", when:"돌 전", blog:"https://blog.naver.com/sentimetal12/224443539488", blogT:"헛구역질과 구분하는 법·우리 아기 경험까지 — 블로그 글", title:"돌 전 아기 목에 이물질 걸렸을 때", lead:"돌 전 아기는 <b>어른과 방법이 다릅니다.</b> 급할 때 찾지 못하니 지금 저장해두세요.", fnote:"미국심장협회(AHA)·미국소아과학회(AAP) 2025년 10월 개정 심폐소생술 지침을 참고해 정리했습니다. · 2026년 10월 확인<br>이 카드는 참고용이며 실제 교육을 대신하지 않습니다. 가까운 소방서·보건소의 심폐소생술 교육을 한 번 받아두시길 권합니다.", body:`<div class="alert">
     <div class="t">⚠ 돌 전 아기에게 하임리히법(배 밀어내기)은 하면 안 됩니다</div>
@@ -9283,8 +9284,8 @@ const CARE_PAGES = [
   {id:"brush", group:"daily", icon:"🪥", when:"첫니가 보이면", title:"아기 양치질", lead:"첫니가 나기 전부터 시작합니다. <b>시기별 치약 양</b>이 헷갈리는 부분이라 같이 정리했어요.", fnote:"미국소아치과학회(AAPD)·미국치과의사협회(ADA) 권고와 FDI 세계치과연맹 불소 성명(2025)을 참고해 정리했습니다. · 2026년 10월 확인<br>치약 농도·사용량은 아이 상태에 따라 달라질 수 있어요. 소아치과 상담을 함께 받아보세요.", body:`<div class="grid one"><div class="p span">
       <span class="n g">한눈에</span>
       <h3>치약은 이만큼만</h3>
-      <div style="max-width:420px;margin:14px auto 6px"><img src="/ui/care/toothpaste.webp" alt="왼쪽 칫솔에는 쌀알만큼, 오른쪽 칫솔에는 완두콩만큼 치약을 짠 그림" width="736" height="260" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:8px;line-height:1.45"><div><div style="font-weight:900;color:#B23A3A;font-size:15px">쌀알 크기</div><div style="font-weight:800;color:#2E2B24">0 ~ 2세</div><div style="font-size:13px;color:#6B6558">불소 약 0.1mg</div></div><div><div style="font-weight:900;color:#B23A3A;font-size:15px">완두콩 크기</div><div style="font-weight:800;color:#2E2B24">3 ~ 6세</div><div style="font-size:13px;color:#6B6558">불소 약 0.25mg</div></div></div><div style="text-align:center;font-size:14px;font-weight:800;color:#4B6B54;margin-top:8px">둘 다 불소 1000ppm 이상 치약</div></div>
-      <p style="margin-top:4px;text-align:center;">숫자보다 <b>이 크기</b>를 기억하세요. 이 양이면 삼켜도 괜찮습니다.</p>
+      <div style="max-width:420px;margin:14px auto 6px"><img src="/ui/care/toothpaste.webp" alt="왼쪽 칫솔에는 쌀알만큼, 오른쪽 칫솔에는 완두콩만큼 치약을 짠 그림" width="635" height="250" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:8px;line-height:1.45"><div><div style="font-weight:900;color:#B23A3A;font-size:15px">쌀알 크기</div><div style="font-weight:800;color:#2E2B24">0 ~ 2세</div><div style="font-size:13px;color:#6B6558">불소 약 0.1mg</div></div><div><div style="font-weight:900;color:#B23A3A;font-size:15px">완두콩 크기</div><div style="font-weight:800;color:#2E2B24">3 ~ 6세</div><div style="font-size:13px;color:#6B6558">불소 약 0.25mg</div></div></div><div style="text-align:center;font-size:14px;font-weight:800;color:#4B6B54;margin-top:8px">둘 다 불소 1000ppm 이상 치약</div></div>
+      <p style="margin-top:4px;text-align:center;">숫자보다 <b>이 크기</b>를 기억하세요.<br>이 양이면 삼켜도 괜찮습니다.</p>
   </div></div>
 <div class="grid one" style="margin-top:10px"><div class="p span">
       <span class="n">먹보 아빠네는 이렇게</span>
@@ -9359,7 +9360,7 @@ function buildCarePage(container){
     html += items.map((c,i)=>`
       <div class="cp-acc" id="cp-${c.id}">
         <button class="cp-head" type="button" onclick="toggleCare('${c.id}')">
-          <span class="ic">${c.icon}</span><span class="tt">${c.title}</span>${c.when?`<span class="cp-when">${c.when}</span>`:''}<span class="ar">▾</span>
+          <span class="ic">${CARE_IC[c.id]?`<img src="/ui/care/ic-${CARE_IC[c.id]}.webp" alt="" width="30" height="30" loading="lazy">`:c.icon}</span><span class="tt">${c.title}</span>${c.when?`<span class="cp-when">${c.when}</span>`:''}<span class="ar">▾</span>
         </button>
         <div class="cp-body">
           <div class="cp-lead">${c.lead}</div>
@@ -10564,7 +10565,7 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
 <script src="/typo.js" defer></script>
 
 <!-- DESIGN_V2_BEGIN 12/6 첫 화면 정리·색·누르는 영역 -->
-<style>
+<style>p,li,h3{text-wrap:pretty}[style*="text-align:center"]{text-wrap:balance}
   /* 1. 테스터 배너: 얇은 띠 */
   .a2hs-bar.a2hs-g{padding:8px 10px!important}
   .a2hs-bar.a2hs-g small{display:none}
