@@ -1147,8 +1147,16 @@
 #noMeatMenus{scroll-margin-top:70px;}
 #bantaegiBody .sp-blog{display:flex;align-items:center;gap:6px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12.5px;font-weight:700;color:var(--moss-deep);text-decoration:none;line-height:1.45;}
 #bantaegiBody .sp-blog span{margin-left:auto;font-size:16px;color:var(--ink-soft);}
-.hl-sec{margin:14px 0 4px;}
-.hl-title{font-size:13.5px;font-weight:800;color:var(--ink);margin:0 2px 6px;}
+.hl-sec{margin:0 0 10px;border-radius:12px;background:#EEF3EC;border:1px solid #CFDCCB;overflow:hidden}
+.hl-sum{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:48px;cursor:pointer;color:#34493B}
+.hl-sum::-webkit-details-marker{display:none}
+.hl-sum img{width:34px;height:34px;flex:none}
+.hl-st2{flex:1;display:flex;flex-direction:column;gap:1px}.hl-st2 b{font-size:14px}.hl-st2 small{font-size:12px;color:#5E6B60}
+.hl-chev{font-size:18px;color:#7C9A84;transition:transform .2s}
+.hl-sec[open] .hl-chev{transform:rotate(90deg)}
+.hl-sec[open] .hl-sum{border-bottom:1px solid #CFDCCB}
+.hl-sec .hl-list{background:#fff;margin:0;border-radius:0;border:0}
+.pick-link img{width:34px;height:34px;flex:none}
 .hl-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
 .hl-row{display:flex;align-items:center;gap:10px;padding:10px 12px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);}
 .hl-row:first-child{border-top:0;}
@@ -1926,6 +1934,7 @@ const HUB_ICONS = [
 ];
 /* v155: 그림 카드 대신 촘촘한 글자 목록 — 시기 배지 + 이름 + 한 줄 코멘트. 그림 카드로 돌리려면 HUB_LIST=false */
 const HUB_LIST = true;
+const HUB_SEC_IC = {"조리도구": "kitchen", "소분·보관용품": "storage", "식사도구": "bowl", "식재료·양념": "grocery", "바쁜 날 쓰는 시판 제품": "pouch", "외출할 때": "outing", "육아용품": "bottle", "장난감·책": "books"};
 function hubListHtml(key, title){
   let links = getCoupangLinks(key);
   if(!links.length) return '';
@@ -1941,7 +1950,8 @@ function hubListHtml(key, title){
     }
     return `<a class="hl-row" href="${l.url}" target="_blank" rel="noopener sponsored">${badge}<span class="hl-txt"><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span><span class="hl-go">›</span></a>`;
   }).join('');
-  return `<div class="hl-sec"><div class="hl-title">${title}</div><div class="hl-list">${rows}</div></div>`;
+  const ic = HUB_SEC_IC[title];
+  return `<details class="hl-sec"><summary class="hl-sum">${ic?`<img src="/ui/care/ic-${ic}.webp" alt="" width="34" height="34" loading="lazy">`:''}<span class="hl-st2"><b>${title}</b><small>${links.length}가지</small></span><span class="hl-chev">›</span></summary><div class="hl-list">${rows}</div></details>`;
 }
 function hubIcon(label){ for(const [re,ic] of HUB_ICONS){ if(re.test(label)) return ic; } return '🛒'; }
 function hubGridHtml(key, title, gi){
@@ -9500,7 +9510,7 @@ function buildAiPage(container){
     </div>
     <div class="sec-title" style="font-size:14px;margin-top:24px;" id="realPicks">먹보 아빠가 실제로 쓴 것들</div>
     <p class="sec-sub">직접 써보고 괜찮았던 것만 골라뒀어요.</p>
-    ${MB_APP_MODE ? '' : `<a style="position:relative;display:flex;flex-direction:column;gap:3px;margin:4px 0 14px;padding:12px 34px 12px 14px;border-radius:12px;background:#EEF3EC;border:1px solid #CFDCCB;color:#34493B;text-decoration:none;" href="/s/birth/" onclick="try{gtag('event','guide_open',{id:'birth',where:'hub'})}catch(e){}"><b style="font-size:14px;">👶 출산 준비물만 따로 보기</b><small style="font-size:12px;color:#5E6B60;">실제로 산 것만 · 써보니 어땠는지까지</small><span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#7C9A84;">›</span></a>`}
+    ${MB_APP_MODE ? '' : `<a style="position:relative;display:flex;flex-direction:column;gap:3px;margin:4px 0 14px;padding:12px 34px 12px 14px;border-radius:12px;background:#EEF3EC;border:1px solid #CFDCCB;color:#34493B;text-decoration:none;" href="/s/birth/" onclick="try{gtag('event','guide_open',{id:'birth',where:'hub'})}catch(e){}"><b style="font-size:14px;display:flex;align-items:center;gap:8px;"><img src="/ui/care/ic-baby.webp" alt="" width="30" height="30" style="flex:none">출산 준비물만 따로 보기</b><small style="font-size:12px;color:#5E6B60;">실제로 산 것만 · 써보니 어땠는지까지</small><span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#7C9A84;">›</span></a>`}
     ${hubProductsHtml()}
     ${coupangNoticeHtml()}`;
   const gridEl = document.getElementById('faqCatGrid');
