@@ -158,7 +158,7 @@
       box.querySelector('.go').addEventListener('click', function(){ ga('tester_click'); location.href = '/tester/'; });
       box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); try{ localStorage.setItem('tester_hide', String(Date.now())); }catch(e){} ga('tester_close'); });
       var tryShow = function(){ var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('open')){ setTimeout(tryShow, 2000); return; } document.body.appendChild(box); ga('tester_show'); };
-      setTimeout(tryShow, 1000);
+      var onSc=function(){ if(scrollY > innerHeight*1.5){ removeEventListener('scroll', onSc); tryShow(); } }; addEventListener('scroll', onSc, {passive:true});
       return true;
     }
 
