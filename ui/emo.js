@@ -12,7 +12,7 @@ function swap(t){
   var f=document.createDocumentFragment(),last=0,m; RE.lastIndex=0;
   while((m=RE.exec(s))){
     if(m.index>last) f.appendChild(document.createTextNode(s.slice(last,m.index)));
-    var i=document.createElement('img'); i.src=M[m[1]]; i.alt=''; i.className='emo'; i.setAttribute('aria-hidden','true'); i.decoding='async';
+    var i=document.createElement('img'); i.src=(m[1]==='💬'&&p.closest&&p.closest('.kk,[href*="pf.kakao.com"]'))?'/ui/emo/kakao.webp?3':M[m[1]]; i.alt=''; i.className='emo'; i.setAttribute('aria-hidden','true'); i.decoding='async';
     f.appendChild(i); last=RE.lastIndex;
   }
   if(last<s.length) f.appendChild(document.createTextNode(s.slice(last)));
@@ -25,7 +25,7 @@ function walk(n){
   a.forEach(swap);
 }
 var st=document.createElement('style');
-st.textContent='img.emo{height:1.35em;width:1.35em;vertical-align:-0.28em;display:inline-block;margin:0 .05em;object-fit:contain}';
+st.textContent='img.emo{height:1.35em;width:1.35em;vertical-align:-0.28em;display:inline-block;margin:0 .25em;object-fit:contain}';
 document.head.appendChild(st);
 var q=[],sch=false;
 function flush(){sch=false;var b=q;q=[];b.forEach(walk)}
