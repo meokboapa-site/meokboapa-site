@@ -10752,14 +10752,14 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
 </script>
 <script src="/typo.js" defer></script>
 
-<!-- DESIGN_PREVIEW_BEGIN (미리보기 브랜치 전용) -->
+<!-- DESIGN_V2_BEGIN 12/6 첫 화면 정리·색·누르는 영역 -->
 <style>
   /* 1. 테스터 배너: 얇은 띠 */
   .a2hs-bar.a2hs-g{padding:8px 10px!important}
   .a2hs-bar.a2hs-g small{display:none}
   .a2hs-bar.a2hs-g img{width:28px;height:28px}
   /* 2·3. 첫 화면 정리 */
-  #shareAppBtn{display:none}
+  html.pv-web #shareAppBtn{display:none}
   .pv-cta{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:var(--moss);color:#fff;text-decoration:none;padding:0 18px;min-height:44px;border-radius:100px;font-size:14px;font-weight:800}
   .er-strip{display:none!important}
   .ql.pr{display:none}
@@ -10781,12 +10781,14 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
 <script>
 (function(){
   function go(){
-    var h=document.querySelector('header'); if(!h || document.querySelector('.pv-cta')) return;
+    var h=document.querySelector('header'); if(!h || document.querySelector('.pv-tools')) return;
+    var web=!(typeof MB_APP_MODE!=='undefined' && MB_APP_MODE);
+    if(web){ document.documentElement.classList.add('pv-web');
     var a=document.createElement('a'); a.className='pv-cta';
     a.href='/%EA%B0%80%EC%9D%B4%EB%93%9C/%EC%9D%B4%EC%9C%A0%EC%8B%9D-%EC%A4%80%EB%B9%84%EB%AC%BC/';
     a.textContent='🛒 이유식 준비물 보기';
     a.onclick=function(){ try{gtag('event','guide_open',{id:'prep',where:'header'})}catch(e){} };
-    h.appendChild(a);
+    h.appendChild(a); }
     var tabs=[].slice.call(document.querySelectorAll('.stab'));
     function find(t){ return tabs.filter(function(b){return b.textContent.indexOf(t)>=0;})[0]; }
     var defs=[['urg','🚨','응급·돌봄','응급'],['','📖','재료 도감','도감'],['','🍚','밥태기 탈출','밥태기'],['','💬','물어보기','알려줘요']];
@@ -10798,12 +10800,12 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
       g.appendChild(x); });
     var pb=document.getElementById('profileBar'); pb.parentNode.insertBefore(g, document.getElementById('settingsRow'));
     var sb=document.getElementById('shareAppBtn'), ti=document.querySelector('.trust-strip.tail .trust-inner');
-    if(sb && ti){ var c=document.createElement('button'); c.type='button'; c.className='pv-share'; c.innerHTML='🔗 친구에게 공유하기'; c.onclick=function(){ sb.click(); }; ti.appendChild(c); }
+    if(web && sb && ti){ var c=document.createElement('button'); c.type='button'; c.className='pv-share'; c.innerHTML='🔗 친구에게 공유하기'; c.onclick=function(){ sb.click(); }; ti.appendChild(c); }
   }
   try{ if(localStorage.getItem('profileFolded')===null){ localStorage.setItem('profileFolded','1'); if(typeof renderProfileBar==='function') renderProfileBar(); } }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
-<!-- DESIGN_PREVIEW_END -->
+<!-- DESIGN_V2_END -->
 </body>
 </html>
