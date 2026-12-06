@@ -25,7 +25,7 @@ function walk(n){
   a.forEach(swap);
 }
 var st=document.createElement('style');
-st.textContent='img.emo{height:1.2em;width:1.2em;vertical-align:-0.22em;display:inline-block;margin:0 .05em;object-fit:contain}';
+st.textContent='img.emo{height:1.35em;width:1.35em;vertical-align:-0.28em;display:inline-block;margin:0 .05em;object-fit:contain}';
 document.head.appendChild(st);
 var q=[],sch=false;
 function flush(){sch=false;var b=q;q=[];b.forEach(walk)}
