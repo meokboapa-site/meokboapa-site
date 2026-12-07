@@ -73,14 +73,14 @@
           + '.pc-app b{display:block;font-size:15px;line-height:1.35}.pc-app small{display:block;font-size:12.5px;color:#6B6558;margin-top:2px;line-height:1.4}'
           + '.pc-app .bt{display:flex;flex-direction:column;gap:8px;margin-top:13px}'
           + '.pc-app .bt a{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:13.5px;padding:11px 12px;border-radius:12px;font-family:inherit}'
-          + '.pc-app .ios{background:#007AFF;color:#fff}.pc-app .and{position:relative;overflow:hidden;background:#fff;color:#202124;border:1px solid #DADCE0}.pc-app .and::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75%)}'
+          + '.pc-app .bt a.ios{padding:0;background:none;border-radius:0;line-height:0}.pc-app .bt a.ios img{width:162px;height:50px;border-radius:0;flex:none;margin:0 auto;display:block}.pc-app .bt a.and{position:relative;overflow:hidden;width:162px;height:50px;box-sizing:border-box;margin:0 auto;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#202124;border:1px solid #DADCE0;border-radius:9px;line-height:1.25}.pc-app .and::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75%)}.pc-app .and small{display:block;margin:0;font-size:10.5px;font-weight:600;color:#5F6368}.pc-app .and b{display:block;margin:0;font-size:14px;font-weight:700;color:#202124;letter-spacing:-.2px}'
           + '.pc-app .and span{font-weight:600;font-size:12px;color:#5F6368}'
           + '.pc-app .x{position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;border:0;background:#6B6558;color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer}';
         document.head.appendChild(s);
         var b = document.createElement('div'); b.className = 'pc-app';
         b.innerHTML = '<button type="button" class="x" aria-label="닫기">✕</button><div class="hd"><img src="/icons/icon-192.png" alt=""><div><b>이유식노트 앱이 나왔어요</b><small>휴대폰에서 앱으로 받으면 더 편해요</small></div></div>'
-          + '<div class="bt"><a class="ios" href="https://apps.apple.com/kr/app/id6834141266" target="_blank" rel="noopener">앱스토어에서 받기 (아이폰)</a>'
-          + '<a class="and" href="/tester/">갤럭시는 테스터로 먼저 받기</a></div>';
+          + '<div class="bt"><a class="ios" href="https://apps.apple.com/kr/app/id6834141266" target="_blank" rel="noopener" aria-label="App Store에서 다운로드 (아이폰)"><img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" width="162" height="50"></a>'
+          + '<a class="and" href="/tester/" aria-label="갤럭시는 테스터로 먼저 받기"><small>갤럭시 · 안드로이드</small><b>테스터로 먼저 받기</b></a></div>';
         b.querySelector('.ios').addEventListener('click', function(){ ga('appstore_click', {where:'pc'}); });
         b.querySelector('.and').addEventListener('click', function(){ ga('tester_click', {where:'pc'}); });
         b.querySelector('.x').addEventListener('click', function(){ b.remove(); ga('appstore_close', {where:'pc'}); });
@@ -115,7 +115,7 @@
     var isIphone = /iPhone|iPod/i.test(ua);
     function buildStore(asBar){
       var box = document.createElement('div'); box.className = 'a2hs' + (asBar ? ' a2hs-bar' : ''); if(!asBar) box.style.position = 'relative';
-      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>이유식노트 앱 · 무료</b><small>시기별 메뉴, 99가지 재료도감, 필요한 알림까지 폰에서 바로</small></div><a class="go" href="' + APPSTORE_URL + '" style="flex:0 0 auto;background:#007AFF;color:#fff;font-weight:800;font-size:13.5px;padding:10px 13px;border-radius:12px;text-decoration:none;font-family:inherit">앱 받기</a><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
+      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>이유식노트 앱 · 무료</b><small>시기별 메뉴, 99가지 재료도감, 필요한 알림까지 폰에서 바로</small></div><a class="go" href="' + APPSTORE_URL + '" target="_blank" rel="noopener" aria-label="App Store에서 다운로드" style="flex:0 0 auto;line-height:0;text-decoration:none"><img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" style="width:96px;height:auto;border-radius:0;flex:none;display:block"></a><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
       box.querySelector('.go').addEventListener('click', function(){ ga('appstore_click', {where: asBar ? 'app' : 'page'}); });
       box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); ga('appstore_close'); });
       var sp = document.createElement('div'); sp.style.display = 'none';
