@@ -1,3 +1,34 @@
+/* 해외 방문자(휴대폰 시간대가 한국이 아님)에게는 쿠팡 링크를 숨김 — 해외에선 쓸 수 없는 링크라서.
+   목록은 쓸모 있으니 상품 이름 링크는 글자로만 남기고, '장보러 가기' 같은 버튼·쿠팡 안내 문구·특가 묶음은 숨김 */
+(function(){
+  try{
+    var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul');
+    if(tz === 'Asia/Seoul' || /[?&]kr=1(&|$)/.test(location.search)) return;
+    var root = document.documentElement; root.classList.add('mb-abroad');
+    var st = document.createElement('style');
+    st.textContent = '.mb-abroad .coupang-notice,.mb-abroad .shop-note,.mb-abroad #coupangDisclosure,.mb-abroad .shop-chips,.mb-abroad .shop-more,.mb-abroad .shop-deal,.mb-abroad .shop-deal-hd,.mb-abroad .shop-tip,.mb-abroad .mb-cp-btn{display:none!important}'
+      + '.mb-abroad .mb-cp-txt{cursor:default!important;pointer-events:none}.mb-abroad .mb-cp-txt .sh-go,.mb-abroad .mb-cp-txt .product-row-chev{display:none!important}';
+    (document.head || root).appendChild(st);
+    var CP = /(^|\.)coupang\.com/;
+    function isCp(a){ try{ return CP.test(new URL(a.href, location.href).hostname); }catch(e){ return false; } }
+    function fix(scope){
+      var as = (scope || document).querySelectorAll ? (scope || document).querySelectorAll('a[href]') : [];
+      for(var i=0;i<as.length;i++){
+        var a = as[i]; if(a.dataset.mbcp || !isCp(a)) continue;
+        a.dataset.mbcp = '1';
+        var t = (a.textContent || '').replace(/\s+/g,' ').trim();
+        /* 짧은 버튼형(장보러 가기·쿠팡·보러 가기·›로 끝나는 짧은 글)은 숨기고, 상품 설명 링크는 글자로 */
+        if(t.length < 16 || /장보러|보러 가기|쿠팡|구매하기|최저가/.test(t) || /^(.{0,14})›$/.test(t)) a.classList.add('mb-cp-btn');
+        else { a.classList.add('mb-cp-txt'); a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('aria-disabled','true'); a.onclick = function(e){ e.preventDefault(); return false; }; }
+      }
+    }
+    function start(){
+      fix(document);
+      try{ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++) for(var j=0;j<ms[i].addedNodes.length;j++){ var n=ms[i].addedNodes[j]; if(n.nodeType===1) fix(n.tagName==='A' ? n.parentNode : n); } }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  }catch(e){}
+})();
 /* 앱(안드로이드 /app/ 에서 들어온 화면, 아이폰 앱이 ?mbapp=1 로 연 글)에서는 유료 PDF(Etsy) 구매 링크를 숨김 — 스토어 결제 정책 */
 (function(){
   try{
