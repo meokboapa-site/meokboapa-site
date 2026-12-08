@@ -2651,15 +2651,15 @@ const SALT_SUGAR_INFO = {
 const PORTION_INFO = {
   updated:`대한소아청소년과학회·질병관리청 국가건강정보포털·CDC·AAP·NHS 종합 자료 기준(${GUIDELINE_CHECKED} 확인)`,
   /* UI에 작게 붙이는 출처 표기. 공식 가이드라인이 정하는 건 '하루 급여 횟수'까지이고,
-     1회 g 수치는 공식 문서에 없는 통용 범위라서 과장 없이 층을 나눠서 적습니다. */
-  badge:"급여 횟수는 질병관리청 국가건강정보포털·대한소아청소년과학회 기준, 1회 분량(g)은 통용 범위를 참고한 근사치예요. 재료별 배분은 이 앱에서 영양 균형 기준으로 구성했고, 고기·생선·두부 등 단백질과 채소는 한 끼 상한을 두고 있어요(2025 한국인 영양소 섭취기준의 단백질 권장량 — 6~11개월 하루 15g, 1~2세 20g — 을 끼니로 나눈 근사치).",
+     1회 g은 보건복지부·한국건강증진개발원 「영양만점 단계별 이유식」 기준입니다(일반식은 근사치). */
+  badge:"한 끼 양과 하루 횟수는 보건복지부·한국건강증진개발원 「영양만점 단계별 이유식」 기준이에요(질병관리청·대한소아청소년과학회 권고 참고). 일반식(18개월~)은 공식 g 기준이 없어 근사치예요. 재료별 배분은 이 앱에서 영양 균형 기준으로 구성했고, 고기·생선·두부 등 단백질과 채소는 한 끼 상한을 두고 있어요(2025 한국인 영양소 섭취기준의 단백질 권장량 — 6~11개월 하루 15g, 1~2세 20g — 을 끼니로 나눈 근사치).",
   rows:[
     ["초기","하루 1회","1회 30~80g"],
-    ["중기","하루 2회","1회 분량 점차 증가"],
+    ["중기","하루 2회","1회 70~100g"],
     ["후기","하루 3회","1회 100~150g"],
     ["완료기","하루 3회+간식","1회 120~180g"]
   ],
-  note:"이 앱의 '그릇'은 위 하루 총 섭취량을 3등분한 근사 단위입니다. 다만 저희 계산은 쌀(건조)+물(배죽)+단백질+채소를 따로 더하는 구조라, 물을 많이 타면 숫자상 무게가 커 보여도 실제 고형분·열량은 동일합니다. 배죽 버튼으로 농도를 조절해서 아이가 실제로 먹는 양에 맞추는 걸 권장하며, 정확한 개별 급여량은 소아청소년과·영양사 상담을 참고하세요."
+  note:"이 앱의 '끼니'는 한 번 만드는 양으로 몇 끼를 먹일 수 있는지 보여주는 단위예요. 한 끼 기준은 위 공식 1회 양이에요. 다만 저희 계산은 쌀(건조)+물(배죽)+단백질+채소를 따로 더하는 구조라, 물을 많이 타면 숫자상 무게가 커 보여도 실제 고형분·열량은 동일합니다. 배죽 버튼으로 농도를 조절해서 아이가 실제로 먹는 양에 맞추는 걸 권장하며, 정확한 개별 급여량은 소아청소년과·영양사 상담을 참고하세요."
 };
 
 /* ===================== 완성량 → 몇 끼 분량인지 안내 =====================
@@ -2669,12 +2669,25 @@ const PORTION_INFO = {
    남는 분량은 소분 냉동을 안내합니다. (아래 한 끼 기준량은 개월수별 근사치입니다)
    조리 중 수분이 일부 증발해 완성량은 재료 총합보다 조금 적게 잡습니다(약 10%). */
 const MEAL_SIZE = {
-  "초기":  {"6개월":[10,40],  "7개월":[40,70],   "8개월":[60,90]},
-  "중기":  {"7개월":[60,100], "8개월":[80,120]},
-  "후기":  {"9개월":[100,140],"10개월":[110,150],"11개월":[120,160]},
-  "완료기":{"12개월":[120,160],"14개월":[140,180],"16개월":[150,200]},
+  /* 초기~완료기: 보건복지부·한국건강증진개발원 「영양만점 단계별 이유식」(아이사랑 게시) 1회 이유식 양.
+     초기 30~80g(하루 1회) · 중기 70~100g(2회) · 후기 100~150g(3회) · 완료기 120~180g(3회).
+     일반식(18개월~)은 공식 g 기준이 없어 근사치로 둡니다. */
+  "초기":  {"6개월":[30,80],  "7개월":[30,80],   "8개월":[30,80]},
+  "중기":  {"7개월":[70,100], "8개월":[70,100]},
+  "후기":  {"9개월":[100,150],"10개월":[100,150],"11개월":[100,150]},
+  "완료기":{"12개월":[120,180],"14개월":[120,180],"16개월":[120,180]},
   "일반식":{"18개월":[150,200],"24개월":[180,230],"30개월":[200,260]}
 };
+const MEAL_SIZE_OFFICIAL = {"초기":1,"중기":1,"후기":1,"완료기":1};
+/* 한 번 만든 양(재료 총합)이 몇 끼인지 — 추천레시피 카드·끼니 버튼·완성량 안내가 같은 계산을 씁니다 */
+function mealsFor(totalRaw, stage, month){
+  const byStage = MEAL_SIZE[stage];
+  if(!byStage || !totalRaw) return 0;
+  const range = byStage[month] || Object.values(byStage)[0];
+  if(!range) return 0;
+  const done = Math.round(totalRaw * 0.9 / 5) * 5;
+  return Math.max(1, Math.round(done / ((range[0]+range[1])/2)));
+}
 function yieldNoteHtml(totalRaw, stage, month){
   const byStage = MEAL_SIZE[stage];
   if(!byStage || !totalRaw) return '';
@@ -2683,7 +2696,7 @@ function yieldNoteHtml(totalRaw, stage, month){
   const done = Math.round(totalRaw * 0.9 / 5) * 5;           // 증발 감안 완성 예상량
   const avg = (range[0] + range[1]) / 2;
   const meals = Math.max(1, Math.round(done / avg));
-  const base = `완성 약 <b>${done}g</b> · ${month} 한 끼는 보통 ${range[0]}~${range[1]}g이에요`;
+  const base = `완성 약 <b>${done}g</b> · ${month} 한 끼는 보통 ${range[0]}~${range[1]}g이에요${MEAL_SIZE_OFFICIAL[stage] ? '(보건복지부 기준)' : '(공식 기준이 없어 근사치)'}`;
   if(meals <= 1){
     return `<div class="yield-note">${base} — 딱 한 끼 분량이에요.</div>`;
   }
@@ -6179,7 +6192,7 @@ function buildIngredientPage(container, stage){
       <div class="row">
         <button class="clear-btn" onclick="clearSelection()">선택 초기화</button>
       </div>
-      <div class="selector-row" style="margin-top:8px;"><span class="selector-label">그릇</span><div class="ratio-btns" id="bowlBtns"></div></div>
+      <div class="selector-row" style="margin-top:8px;"><span class="selector-label">끼니</span><div class="ratio-btns" id="bowlBtns"></div></div>
       <div class="selector-row"><span class="selector-label">개월수</span><div class="ratio-btns" id="monthBtns"></div></div>
       <div class="selector-row" id="ratioRow"><span class="selector-label">배죽</span><div class="ratio-btns" id="ratioBtns"></div><span class="ratio-hint" id="ratioHint"></span></div>
       <button class="cook-btn" onclick="cookNow()" style="margin-top:8px;">조리하기</button>
@@ -6259,16 +6272,23 @@ function buildIngredientPage(container, stage){
   [1,2,3].forEach((n,i)=>{
     const b=document.createElement('button');
     b.className='ratio-btn'+(i===0?' active':'');
-    b.textContent=n+'그릇';
+    b.dataset.mult=n; b.textContent='약 '+n+'끼';
     b.onclick=()=>{ bowlWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); comboState.bowl=n; };
     bowlWrap.appendChild(b);
   });
+  /* 끼니 버튼 글자: 쌀(베이스)+물+나머지 재료 총량으로 '약 몇 끼'인지 */
+  function paintComboMeals(){
+    const f0 = (MONTH_FACTORS_BY_STAGE[stage]||{})[comboState.month] || 1;
+    const one = (BASE_AMOUNT_BY_STAGE[stage]||0)*(1+comboState.ratio) + (OTHER_TOTAL_BY_STAGE[stage]||0);
+    bowlWrap.querySelectorAll('.ratio-btn').forEach(b=>{ b.textContent = '약 ' + mealsFor(one*f0*(+b.dataset.mult), stage, comboState.month) + '끼'; });
+  }
+  paintComboMeals();
   const monthWrap=document.getElementById('monthBtns');
   auto.monthOptions.forEach((m,i)=>{
     const b=document.createElement('button');
     b.className='ratio-btn'+(i===auto.monthIdx?' active':'');
     b.textContent=m;
-    b.onclick=()=>{ monthWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); comboState.month=m; };
+    b.onclick=()=>{ monthWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); comboState.month=m; paintComboMeals(); };
     monthWrap.appendChild(b);
   });
   const ratioWrap=document.getElementById('ratioBtns');
@@ -6287,6 +6307,7 @@ function buildIngredientPage(container, stage){
     comboState.ratio = getAutoMonthAndRatio(stage).ratio;
     ratioWrap.querySelectorAll('.ratio-btn').forEach((x,i)=>x.classList.toggle('active', auto.ratioOptions[i]===comboState.ratio));
     paintRatioHint(comboHintEl, stage);
+    paintComboMeals();
   });
   window.__comboState = comboState;
   window.__comboStage = stage;
@@ -6479,7 +6500,7 @@ function cookNow(){
     const pastaResult = otherPortions(otherNames, stageForPortion, factor);
     const otherText = pastaResult.text || '재료 없음';
     comboCapped = pastaResult.cappedHard;
-    subtitleLine = `${noodleName} ${baseAmount}g + ${otherText} (${bowl}그릇 · ${month})`;
+    subtitleLine = `${noodleName} ${baseAmount}g + ${otherText} (__MEALS__ · ${month})`;
     const otherProteinNames = otherNames.filter(n => INGREDIENT_CATEGORY_LOOKUP[n] === "단백질");
     const otherVegNames = otherNames.filter(n => INGREDIENT_CATEGORY_LOOKUP[n] !== "단백질");
     amounts = {pasta:baseAmount, otherNames, subtitle:`${noodleName} ${baseAmount}g + ${otherText} 기준`,
@@ -6495,7 +6516,7 @@ function cookNow(){
     /* 진밥은 이미 물을 흡수해 익은 상태라, 생쌀과 같은 비율로 물을 또 부으면 훨씬 묽고 양도 많아짐.
        배죽 숫자가 클수록(묽게) 물을 더 넣는다는 상대적 순서는 유지하되, 절대량은 5분의 1 수준으로 축소 */
     const water = hasJinbap ? round5(baseAmount * ratio * 0.2) : baseAmount * ratio;
-    subtitleLine = `${baseLabel} ${baseAmount}g + ${otherText} · 물 약 ${water}g (${bowl}그릇 · ${month} · ${ratio}배죽)`;
+    subtitleLine = `${baseLabel} ${baseAmount}g + ${otherText} · 물 약 ${water}g (__MEALS__ · ${month} · ${ratio}배죽)`;
     const proteinNames = otherNames.filter(n => INGREDIENT_CATEGORY_LOOKUP[n] === "단백질");
     const vegNames = otherNames.filter(n => INGREDIENT_CATEGORY_LOOKUP[n] !== "단백질");
     amounts = {rice:baseAmount, water, baseType: hasJinbap?"진밥":"생쌀", baseLabel,
@@ -6509,7 +6530,7 @@ function cookNow(){
     const sideResult = otherPortions(names, stageForPortion, factor);
     const otherText = sideResult.text;
     comboCapped = sideResult.cappedHard;
-    subtitleLine = `선택한 재료 : ${otherText} (${bowl}그릇 · ${month} 기준, 쌀·오트밀 없이 반찬 형태)`;
+    subtitleLine = `선택한 재료 : ${otherText} (__MEALS__ · ${month} 기준, 쌀·오트밀 없이 반찬 형태)`;
     amounts = {subtitle:`선택한 재료 : ${otherText} 기준 (쌀·오트밀 없이 반찬 형태)`, ingredientNames:names};
     tools = [{n:"찜반찬", i:"🥘"}];
   }
@@ -6524,7 +6545,7 @@ function cookNow(){
     <button class="modal-close" onclick="closeModal()">✕</button>
     <button class="modal-back" type="button" onclick="closeModal()">‹ 재료 다시 고르기</button>
     <h2>이 재료로 뭐 만들까?</h2>
-    <p class="sec-sub">${subtitleLine}</p>
+    <p class="sec-sub">${subtitleLine.replace('__MEALS__', comboTotalRaw ? '약 '+mealsFor(comboTotalRaw, stageForPortion, month)+'끼분' : '기본 양')}</p>
     ${warnHtml}
     ${yieldNoteHtml(comboTotalRaw, stageForPortion, month)}
     ${ironCheckHtml(names, stageForPortion)}
@@ -6846,7 +6867,7 @@ function buildRecipePage(container, stage){
   updateDividerBar();
   const isSaltStage = SALT_TOGGLE_STAGES.includes(stage);
   const useDivider = DIVIDER_STAGES.includes(stage);
-  container.innerHTML = `<p class="sec-sub">영양·미각 균형과 비추천 조합 회피를 기준으로 고른 ${stage} 이유식 추천 레시피입니다. 그릇 수·개월수·배죽을 고르면 재료량과 물양이 자동으로 바뀌어요.${stage===STAGE_ORDER[0] ? " 초기에 <b>7·8개월</b> 선택지가 있는 건 <b>늦게 시작한 아기</b>를 위한 거예요 — 생일을 넣으시면 7개월부터는 중기로 안내합니다." : ""}${isSaltStage ? " 무염/저염을 선택할 수 있어요." : ""}${useDivider ? " 마음에 드는 레시피를 최대 3개까지 '칸막이에 담기'로 골라두면 한 번에 쪄낼 수 있어요." : ""}${stage==="일반식" ? " 이 시기는 밥알 식감이 있는 진짜 밥 요리라 두유제조기(블렌더형)는 조리법에서 제외했어요." : ""}</p><p class="source-note">${PORTION_INFO.badge}</p>` + mbTopHtml();
+  container.innerHTML = `<p class="sec-sub">영양·미각 균형과 비추천 조합 회피를 기준으로 고른 ${stage} 이유식 추천 레시피입니다. 끼니·개월수·배죽을 고르면 재료량과 물양이 자동으로 바뀌어요.${stage===STAGE_ORDER[0] ? " 초기에 <b>7·8개월</b> 선택지가 있는 건 <b>늦게 시작한 아기</b>를 위한 거예요 — 생일을 넣으시면 7개월부터는 중기로 안내합니다." : ""}${isSaltStage ? " 무염/저염을 선택할 수 있어요." : ""}${useDivider ? " 마음에 드는 레시피를 최대 3개까지 '칸막이에 담기'로 골라두면 한 번에 쪄낼 수 있어요." : ""}${stage==="일반식" ? " 이 시기는 밥알 식감이 있는 진짜 밥 요리라 두유제조기(블렌더형)는 조리법에서 제외했어요." : ""}</p><p class="source-note">${PORTION_INFO.badge}</p>` + mbTopHtml();
   const monthOptions = Object.keys(MONTH_FACTORS_BY_STAGE[stage] || {"6개월":1});
   const autoR = getAutoMonthAndRatio(stage);
   const hasSideDishes = !!SIDE_DISHES_BY_STAGE[stage];
@@ -6879,11 +6900,17 @@ function buildRecipePage(container, stage){
      (카드마다 따로 고르면 펼칠 때마다 다시 골라야 해서) */
   const shared = {meal:1, month:autoR.month, ratio:autoR.ratio, salt:appSettings.saltPref||"무염"};
   const refreshers = [];
-  const refreshAll = ()=>refreshers.forEach(fn=>fn());
+  /* 끼니 버튼 글자: 이 시기 레시피들의 평균 재료량으로 '약 몇 끼'를 계산해 보여줍니다 (레시피마다 ±1끼 차이는 카드에 따로 표시) */
+  function paintMealBtns(){
+    const f0 = (MONTH_FACTORS_BY_STAGE[stage][shared.month]||1);
+    const avgRaw = recipes.reduce((t,r)=>t + r.rice*(1+shared.ratio) + r.protein.g + r.veg.reduce((u,v)=>u+v.g,0), 0) / recipes.length;
+    panel.querySelectorAll('.rcp-meal .ratio-btn').forEach(b=>{ const m=+b.dataset.mult; b.textContent = '약 ' + mealsFor(avgRaw*f0*m, stage, shared.month) + '끼'; });
+  }
+  const refreshAll = ()=>{ paintMealBtns(); refreshers.forEach(fn=>fn()); };
   const panel = document.createElement('div');
   panel.className = 'rc-panel';
   panel.innerHTML = `<div class="rc-panel-t">우리 아이 기준 고르기<span>여기서 고르면 아래 레시피 전부에 똑같이 적용돼요</span></div>
-    <div class="selector-row"><span class="selector-label">그릇</span><div class="ratio-btns rcp-meal"></div></div>
+    <div class="selector-row"><span class="selector-label">끼니</span><div class="ratio-btns rcp-meal"></div></div>
     <div class="selector-row"><span class="selector-label">개월수</span><div class="ratio-btns rcp-month"></div></div>
     <div class="selector-row"><span class="selector-label">배죽</span><div class="ratio-btns rcp-ratio"></div><span class="ratio-hint rcp-hint"></span></div>
     ${isSaltStage ? `<div class="selector-row"><span class="selector-label">간</span><div class="ratio-btns rcp-salt"></div></div>` : ''}`;
@@ -6892,7 +6919,7 @@ function buildRecipePage(container, stage){
     const mealWrap=panel.querySelector('.rcp-meal');
     [1,2,3].forEach((m,i)=>{
       const b=document.createElement('button');
-      b.className='ratio-btn'+(i===0?' active':''); b.textContent=m+'그릇';
+      b.className='ratio-btn'+(i===0?' active':''); b.dataset.mult=m; b.textContent='약 '+m+'끼';
       b.onclick=()=>{ mealWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); shared.meal=m; refreshAll(); };
       mealWrap.appendChild(b);
     });
@@ -6930,6 +6957,7 @@ function buildRecipePage(container, stage){
         saltWrap.appendChild(b);
       });
     }
+    paintMealBtns();
   })();
   recipes.forEach((r,idx)=>{
     const cid = 'rc'+idx;
@@ -6941,7 +6969,7 @@ function buildRecipePage(container, stage){
       <div class="rc-body">
       ${typeof mbMadeRow==='function' ? mbMadeRow(r.name) : ''}
       <div class="amount-box" id="${cid}-amt"></div>
-      <button type="button" class="rc-change">그릇·개월수·배죽 바꾸기 ↑</button>
+      <button type="button" class="rc-change">끼니·개월수·배죽 바꾸기 ↑</button>
       <div id="${cid}-subs"></div>
       <div class="tool-grid" id="${cid}-tools"></div>
       ${useDivider ? `<button class="divider-toggle-btn${dividerCart.some(c=>c.name===r.name)?' active':''}" id="${cid}-divider-btn" data-rname="${r.name.replace(/"/g,'&quot;')}" type="button">${dividerCart.some(c=>c.name===r.name)?`🍚 칸막이에 담김 ×${dividerCart.filter(c=>c.name===r.name).length} · 한 칸 더`:'🍚 밥솥 칸막이로 조리하기'}</button>` : ''}
@@ -7007,7 +7035,7 @@ function buildRecipePage(container, stage){
       const a=computeAmounts();
       const vegStr = a.vegList.map(v=>fmtAmount(v.name, v.g)).join(' · ');
       const totalRaw = a.rice + a.water + a.protein + a.vegList.reduce((t,v)=>t+v.g, 0);
-      let html = `쌀 ${a.rice}g · ${fmtAmount(a.proteinName, a.protein)} · ${vegStr}<br><span class="water">물 약 ${a.water}g</span> (${state.meal}그릇 · ${state.month} · ${state.ratio}배죽)`;
+      let html = `쌀 ${a.rice}g · ${fmtAmount(a.proteinName, a.protein)} · ${vegStr}<br><span class="water">물 약 ${a.water}g</span> (약 ${mealsFor(a.rice + a.water + a.protein + a.vegList.reduce((t,v)=>t+v.g, 0), stage, state.month)}끼분 · ${state.month} · ${state.ratio}배죽)`;
       html += yieldNoteHtml(totalRaw, stage, state.month);
       if(isSaltStage){
         const seasoning = SEASONING_OPTIONS[state.salt];
@@ -7021,9 +7049,7 @@ function buildRecipePage(container, stage){
       const metaEl = document.getElementById(cid+'-meta');
       if(metaEl){
         const done = Math.round(totalRaw * 0.9 / 5) * 5;
-        const bySt = MEAL_SIZE[stage];
-        const range = bySt ? (bySt[state.month] || Object.values(bySt)[0]) : null;
-        const meals = range ? Math.max(1, Math.round(done / ((range[0]+range[1])/2))) : 0;
+        const meals = mealsFor(totalRaw, stage, state.month);
         metaEl.textContent = state.ratio + '배죽 · ' + (meals ? '약 ' + meals + '끼분' : '완성 약 ' + done + 'g');
       }
       const toolsEl=document.getElementById(cid+'-tools');
@@ -7600,14 +7626,14 @@ const FAQ_DATABASE = [
    answer:"<b>수유 방식에 따라 다릅니다.</b> 질병관리청 국가건강정보포털은 이렇게 적습니다 — \"모유 수유 아기는 생후 6개월 이후에, <b>분유를 먹는 아기는 4~6개월</b>에 시작하며, 모유 수유는 2세까지 지속하는 것이 좋습니다.\" 혼합수유라면 그 사이쯤으로 보시면 됩니다.<br><br><b>국제 기준도 범위로 말합니다.</b> ESPGHAN은 \"생후 4개월 전에 시작해서는 안 되지만, 6개월을 넘겨 미뤄서도 안 된다\"고 적고, 미국소아과학회(AAP)는 \"대략 6개월 무렵, 때로는 4개월부터 준비가 되기도 한다\"고 씁니다. WHO만 6개월 단일 기준이에요.<br><br><b>개월수보다 발달 신호가 먼저입니다.</b> 영국 NHS는 세 가지가 <b>함께</b> 나타날 때로 봅니다 — 앉은 자세를 유지하고 머리를 가눌 수 있을 때, 눈·손·입을 맞춰 음식을 보고 집어서 스스로 입에 넣을 때, 뱉지 않고 삼킬 때.<br><br>반대로 <b>준비 신호로 착각하기 쉬운 것</b>도 NHS가 콕 집어둡니다 — 주먹을 빨거나 씹는 것, 밤에 평소보다 자주 깨는 것, 수유를 더 찾는 것. 전부 이 시기의 정상 행동이지 이유식 신호가 아니에요.<br><br>늦추는 쪽도 위험합니다. 질병관리청은 \"이유기보충식을 너무 늦게 시작하면 생후 6개월 이후에 필요한 영양소와 열량을 충족시키지 못해 성장 부전, 영양 불량, 빈혈\"이 올 수 있다고 적습니다.",
    src:[["질병관리청 국가건강정보포털 — 이유기보충식(이유식)","https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5470"],["NHS — Baby's first solid foods","https://www.nhs.uk/conditions/baby/weaning-and-feeding/babys-first-solid-foods/"],["AAP — Starting Solid Foods","https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/Starting-Solid-Foods.aspx"]]},
   {icon:"📈", category:"양 늘리기", keywords:["양 늘리는","양을 늘","적게 먹","조금 먹","1회 권장량","한끼 양"],
-   answer:"억지로 양을 늘리기보다 먹는 분위기를 편하게 만드는 게 먼저예요. 좋아하는 메뉴로 짧게라도 성공 경험을 주고, 새 재료는 소량씩 섞어서 서서히 넓혀가 보세요. 시기별 대략적인 1회 권장량도 참고해보세요(개인차가 크니 '이 정도까지는 괜찮다'는 상한 참고치로만 봐주시고, 매끼 다 채워야 하는 목표치로 생각하지는 마세요): 초기 30g부터(식단표 기준, 실제로는 5~10g만 먹는 아기도 있어요) → 중기 50~100g → 후기 100~150g → 완료기 150~200g(어른 밥 1/2공기 정도) → 일반식은 어른 밥의 1/2~2/3공기 수준이에요. 이 범위 안에서 아이가 그만 먹으려 하면 거기서 멈추는 게 맞아요."},
+   answer:"억지로 양을 늘리기보다 먹는 분위기를 편하게 만드는 게 먼저예요. 좋아하는 메뉴로 짧게라도 성공 경험을 주고, 새 재료는 소량씩 섞어서 서서히 넓혀가 보세요. 시기별 대략적인 1회 권장량도 참고해보세요(개인차가 크니 '이 정도까지는 괜찮다'는 상한 참고치로만 봐주시고, 매끼 다 채워야 하는 목표치로 생각하지는 마세요): 초기 30~80g(처음엔 5~10g만 먹는 아기도 있어요) → 중기 70~100g → 후기 100~150g → 완료기 120~180g(보건복지부·한국건강증진개발원 기준) → 일반식은 어른 밥의 1/2~2/3공기 수준이에요(공식 g 기준 없음). 이 범위 안에서 아이가 그만 먹으려 하면 거기서 멈추는 게 맞아요."},
   {icon:"🍚", category:"쌀 양", keywords:["쌀 양","쌀 몇","쌀 얼마","쌀미음","쌀 20g","쌀 30g","쌀 10g","한 끼 쌀"],
    answer:"<b>'쌀 30g'은 두 가지 뜻이에요.</b> 끓여 낸 한 끼 양(g)과, 죽을 끓일 때 넣는 쌀(g)이 달라요. 초기 식단표의 '쌀미음 30g'은 끓여 만든 미음 30g이고, 레시피의 '쌀 10g'은 물을 붓고 끓이기 전 쌀 무게예요." +
-     "<table class=\"mini-tbl\"><tr><th>시기</th><th>한 끼 양</th><th>쌀 · 물 (1그릇 기준)</th></tr>" +
+     "<table class=\"mini-tbl\"><tr><th>시기</th><th>한 끼 양</th><th>쌀 · 물 (기본 레시피)</th></tr>" +
      "<tr><td><b>초기</b><br><span class=\"mt-s\">하루 1회</span></td><td>30~80g<br><span class=\"mt-s\">식단표는 30g부터 · 적게 먹는 아기는 5~10g</span></td><td>쌀 10g + 물 약 100g<br><span class=\"mt-s\">10배죽 · 6개월 기준</span></td></tr>" +
-     "<tr><td><b>중기</b><br><span class=\"mt-s\">하루 2회</span></td><td>점차 늘려요</td><td>쌀 25g + 물 약 200g<br><span class=\"mt-s\">8배죽 · 7개월 기준</span></td></tr>" +
+     "<tr><td><b>중기</b><br><span class=\"mt-s\">하루 2회</span></td><td>70~100g</td><td>쌀 25g + 물 약 200g<br><span class=\"mt-s\">8배죽 · 7개월 기준</span></td></tr>" +
      "<tr><td><b>후기</b><br><span class=\"mt-s\">하루 3회</span></td><td>100~150g</td><td>쌀 40g + 물 약 240g<br><span class=\"mt-s\">6배죽 · 9개월 기준</span></td></tr></table>" +
-     "한 끼 양은 통용 범위를 참고한 근사치이고, 개월 수·그릇 수·배죽을 고르면 앱이 쌀과 물 양을 자동으로 계산해요. 초기에는 먹보 아빠네가 쌀미음 30g으로 시작해 30 → 40 → 50 → 60 → 70 → 80g으로 늘렸어요. 다만 실제로 먹는 양은 5g, 10g처럼 적을 수 있어요(우리 애도 적게 먹은 편이었어요). 양은 아이 반응이 먼저예요.<br><br><a href=\"/%EA%B0%80%EC%9D%B4%EB%93%9C/%EC%9D%B4%EC%9C%A0%EC%8B%9D-%EC%8C%80-%EC%96%91/\" target=\"_blank\" rel=\"noopener\"><b>이유식 쌀 양 가이드 전체 보기 ›</b></a>"},
+     "한 끼 양은 보건복지부·한국건강증진개발원 기준이고, 끼니·개월 수·배죽을 고르면 앱이 쌀과 물 양을 자동으로 계산해요. 초기에는 먹보 아빠네가 쌀미음 30g으로 시작해 30 → 40 → 50 → 60 → 70 → 80g으로 늘렸어요. 다만 실제로 먹는 양은 5g, 10g처럼 적을 수 있어요(우리 애도 적게 먹은 편이었어요). 양은 아이 반응이 먼저예요.<br><br><a href=\"/%EA%B0%80%EC%9D%B4%EB%93%9C/%EC%9D%B4%EC%9C%A0%EC%8B%9D-%EC%8C%80-%EC%96%91/\" target=\"_blank\" rel=\"noopener\"><b>이유식 쌀 양 가이드 전체 보기 ›</b></a>"},
   {icon:"🍯", category:"꿀", keywords:["꿀","벌꿀"],
    answer:"꿀은 만 1세 전에는 절대 주면 안 돼요. 보툴리누스균 포자가 들어있을 수 있어서 영아 보툴리누스증 위험이 있습니다."},
   {icon:"🧂", category:"소금·간", keywords:["소금","간을","짜게","싱겁"],
