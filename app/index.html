@@ -986,6 +986,12 @@
 .rc-acc.open .rc-toggle .ar{transform:rotate(180deg)}
 .rc-body{display:none;padding:0 18px 18px}
 .rc-acc.open .rc-body{display:block}
+.rc-tt{flex:1;word-break:keep-all}
+.rc-meta{margin-left:auto;font-size:11.5px;color:var(--ink-soft);font-weight:700;white-space:nowrap}
+.rc-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 15px 8px;margin:0 0 12px;scroll-margin-top:110px}
+.rc-panel-t{font-weight:800;font-size:14.5px;color:var(--ink);margin:0 0 10px;letter-spacing:-.01em}
+.rc-panel-t span{display:block;font-weight:600;font-size:12px;color:var(--ink-soft);margin-top:3px}
+.rc-change{display:block;margin:6px 0 2px auto;padding:4px 0;background:none;border:0;color:var(--moss-deep);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 
 
 /* MENUIMG_BEGIN css */
@@ -6869,20 +6875,73 @@ function buildRecipePage(container, stage){
       sideDishGroup.style.display=''; oneBowlGroup.style.display='none';
     };
   }
+  /* 그릇·개월수·배죽(·간)은 목록 위에서 한 번만 고르고, 아래 모든 레시피 카드에 똑같이 적용합니다
+     (카드마다 따로 고르면 펼칠 때마다 다시 골라야 해서) */
+  const shared = {meal:1, month:autoR.month, ratio:autoR.ratio, salt:appSettings.saltPref||"무염"};
+  const refreshers = [];
+  const refreshAll = ()=>refreshers.forEach(fn=>fn());
+  const panel = document.createElement('div');
+  panel.className = 'rc-panel';
+  panel.innerHTML = `<div class="rc-panel-t">우리 아이 기준 고르기<span>여기서 고르면 아래 레시피 전부에 똑같이 적용돼요</span></div>
+    <div class="selector-row"><span class="selector-label">그릇</span><div class="ratio-btns rcp-meal"></div></div>
+    <div class="selector-row"><span class="selector-label">개월수</span><div class="ratio-btns rcp-month"></div></div>
+    <div class="selector-row"><span class="selector-label">배죽</span><div class="ratio-btns rcp-ratio"></div><span class="ratio-hint rcp-hint"></span></div>
+    ${isSaltStage ? `<div class="selector-row"><span class="selector-label">간</span><div class="ratio-btns rcp-salt"></div></div>` : ''}`;
+  oneBowlGroup.appendChild(panel);
+  (function(){
+    const mealWrap=panel.querySelector('.rcp-meal');
+    [1,2,3].forEach((m,i)=>{
+      const b=document.createElement('button');
+      b.className='ratio-btn'+(i===0?' active':''); b.textContent=m+'그릇';
+      b.onclick=()=>{ mealWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); shared.meal=m; refreshAll(); };
+      mealWrap.appendChild(b);
+    });
+    const monthWrap=panel.querySelector('.rcp-month');
+    monthOptions.forEach((m,i)=>{
+      const b=document.createElement('button');
+      b.className='ratio-btn'+(i===autoR.monthIdx?' active':''); b.textContent=m;
+      b.onclick=()=>{ monthWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); shared.month=m; refreshAll(); };
+      monthWrap.appendChild(b);
+    });
+    const ratioWrap=panel.querySelector('.rcp-ratio');
+    const ratioOpts = RATIO_OPTIONS_BY_STAGE[stage] || [10,9,8];
+    ratioOpts.forEach((rt,i)=>{
+      const b=document.createElement('button');
+      b.className='ratio-btn'+(i===autoR.ratioIdx?' active':''); b.textContent=rt+'배죽';
+      b.onclick=()=>{ setRatioPref(stage, rt); };
+      ratioWrap.appendChild(b);
+    });
+    const hintEl = panel.querySelector('.rcp-hint');
+    paintRatioHint(hintEl, stage);
+    window.addEventListener('ratiopref', function onRp(e){
+      if(!panel.isConnected){ window.removeEventListener('ratiopref', onRp); return; }
+      if(e.detail.stage!==stage) return;
+      shared.ratio = getAutoMonthAndRatio(stage).ratio;
+      ratioWrap.querySelectorAll('.ratio-btn').forEach((x,i)=>x.classList.toggle('active', ratioOpts[i]===shared.ratio));
+      paintRatioHint(hintEl, stage);
+      refreshAll();
+    });
+    if(isSaltStage){
+      const saltWrap=panel.querySelector('.rcp-salt');
+      ["무염","저염"].forEach(sv=>{
+        const b=document.createElement('button');
+        b.className='ratio-btn'+(shared.salt===sv?' active':''); b.textContent=sv;
+        b.onclick=()=>{ saltWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); shared.salt=sv; refreshAll(); };
+        saltWrap.appendChild(b);
+      });
+    }
+  })();
   recipes.forEach((r,idx)=>{
     const cid = 'rc'+idx;
     const card=document.createElement('div');
     /* 레시피가 여러 개면 펼친 카드가 쌓여 스크롤이 길어져서, 끼니 메뉴처럼 접어 두고 하나씩 엽니다 */
     card.className='recipe-card rc-acc';
     card.innerHTML = `
-      <button class="rc-toggle" type="button" aria-expanded="false">${RECIPE_IMG[r.name] ? '<img class="mn-thumb" src="/dogam/r/'+RECIPE_IMG[r.name]+'.webp" alt="" loading="lazy" decoding="async" draggable="false">' : ''}<span class="rc-tt">${r.name}</span><span class="ar">▾</span></button>
+      <button class="rc-toggle" type="button" aria-expanded="false">${RECIPE_IMG[r.name] ? '<img class="mn-thumb" src="/dogam/r/'+RECIPE_IMG[r.name]+'.webp" alt="" loading="lazy" decoding="async" draggable="false">' : ''}<span class="rc-tt">${r.name}</span><span class="rc-meta" id="${cid}-meta"></span><span class="ar">▾</span></button>
       <div class="rc-body">
       ${typeof mbMadeRow==='function' ? mbMadeRow(r.name) : ''}
-      <div class="selector-row"><span class="selector-label">그릇</span><div class="ratio-btns" id="${cid}-meal"></div></div>
-      <div class="selector-row"><span class="selector-label">개월수</span><div class="ratio-btns" id="${cid}-month"></div></div>
-      <div class="selector-row"><span class="selector-label">배죽</span><div class="ratio-btns" id="${cid}-ratio"></div><span class="ratio-hint" id="${cid}-hint"></span></div>
-      ${isSaltStage ? `<div class="selector-row"><span class="selector-label">간</span><div class="ratio-btns" id="${cid}-salt"></div></div>` : ''}
       <div class="amount-box" id="${cid}-amt"></div>
+      <button type="button" class="rc-change">그릇·개월수·배죽 바꾸기 ↑</button>
       <div id="${cid}-subs"></div>
       <div class="tool-grid" id="${cid}-tools"></div>
       ${useDivider ? `<button class="divider-toggle-btn${dividerCart.some(c=>c.name===r.name)?' active':''}" id="${cid}-divider-btn" data-rname="${r.name.replace(/"/g,'&quot;')}" type="button">${dividerCart.some(c=>c.name===r.name)?`🍚 칸막이에 담김 ×${dividerCart.filter(c=>c.name===r.name).length} · 한 칸 더`:'🍚 밥솥 칸막이로 조리하기'}</button>` : ''}
@@ -6913,53 +6972,8 @@ function buildRecipePage(container, stage){
       }
     })();
 
-    const state={meal:1, month:autoR.month, ratio:autoR.ratio, salt:appSettings.saltPref||"무염"};
-    const mealWrap=card.querySelector('#'+cid+'-meal');
-    [1,2,3].forEach((m,i)=>{
-      const b=document.createElement('button');
-      b.className='ratio-btn'+(i===0?' active':'');
-      b.textContent=m+'그릇';
-      b.onclick=()=>{ mealWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.meal=m; refresh(); };
-      mealWrap.appendChild(b);
-    });
-    const monthWrap=card.querySelector('#'+cid+'-month');
-    monthOptions.forEach((m,i)=>{
-      const b=document.createElement('button');
-      b.className='ratio-btn'+(i===autoR.monthIdx?' active':'');
-      b.textContent=m;
-      b.onclick=()=>{ monthWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.month=m; refresh(); };
-      monthWrap.appendChild(b);
-    });
-    const ratioWrap=card.querySelector('#'+cid+'-ratio');
-    const ratioOptions2 = RATIO_OPTIONS_BY_STAGE[stage] || [10,9,8];
-    ratioOptions2.forEach((rt,i)=>{
-      const b=document.createElement('button');
-      b.className='ratio-btn'+(i===autoR.ratioIdx?' active':'');
-      b.textContent=rt+'배죽';
-      b.onclick=()=>{ setRatioPref(stage, rt); };
-      ratioWrap.appendChild(b);
-    });
-    const ratioHintEl = card.querySelector('#'+cid+'-hint');
-    paintRatioHint(ratioHintEl, stage);
-    /* 한 카드에서 배죽을 바꾸거나 '자동으로'를 누르면 같은 시기의 다른 카드도 함께 맞춥니다 */
-    window.addEventListener('ratiopref', function onRp(e){
-      if(!card.isConnected){ window.removeEventListener('ratiopref', onRp); return; }
-      if(e.detail.stage!==stage) return;
-      state.ratio = getAutoMonthAndRatio(stage).ratio;
-      ratioWrap.querySelectorAll('.ratio-btn').forEach((x,i)=>x.classList.toggle('active', ratioOptions2[i]===state.ratio));
-      paintRatioHint(ratioHintEl, stage);
-      refresh();
-    });
-    if(isSaltStage){
-      const saltWrap=card.querySelector('#'+cid+'-salt');
-      ["무염","저염"].forEach((s)=>{
-        const b=document.createElement('button');
-        b.className='ratio-btn'+(state.salt===s?' active':'');
-        b.textContent=s;
-        b.onclick=()=>{ saltWrap.querySelectorAll('.ratio-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.salt=s; refresh(); };
-        saltWrap.appendChild(b);
-      });
-    }
+    const state = shared;
+    card.querySelector('.rc-change').onclick = ()=>{ try{ panel.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} };
     if(useDivider){
       const divBtn = card.querySelector('#'+cid+'-divider-btn');
       divBtn.onclick = ()=>{
@@ -7003,6 +7017,15 @@ function buildRecipePage(container, stage){
         }
       }
       document.getElementById(cid+'-amt').innerHTML = html;
+      /* 접힌 카드에도 핵심만 — 지금 고른 배죽과 몇 끼 분량인지 (끼니 메뉴의 '중기부터 · 25분' 자리) */
+      const metaEl = document.getElementById(cid+'-meta');
+      if(metaEl){
+        const done = Math.round(totalRaw * 0.9 / 5) * 5;
+        const bySt = MEAL_SIZE[stage];
+        const range = bySt ? (bySt[state.month] || Object.values(bySt)[0]) : null;
+        const meals = range ? Math.max(1, Math.round(done / ((range[0]+range[1])/2))) : 0;
+        metaEl.textContent = state.ratio + '배죽 · ' + (meals ? '약 ' + meals + '끼분' : '완성 약 ' + done + 'g');
+      }
       const toolsEl=document.getElementById(cid+'-tools');
       toolsEl.innerHTML='';
       const tools=filterToolsForStage(getOrderedTools(), stage);
@@ -7014,6 +7037,7 @@ function buildRecipePage(container, stage){
         toolsEl.appendChild(tc);
       });
     }
+    refreshers.push(refresh);
     refresh();
   });
   if(hasSideDishes){
@@ -10596,7 +10620,7 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
   function skipped(el){
     for(var e=el;e&&e!==document.body;e=e.parentElement){
       if(SKIP[e.tagName]||SKIP[(e.tagName||'').toUpperCase()])return true;
-      if(e.classList&&(e.classList.contains('stab')||e.classList.contains('subtab')||e.classList.contains('name')||e.classList.contains('mini-icon')||e.isContentEditable))return true;
+      if(e.classList&&(e.classList.contains('stab')||e.classList.contains('subtab')||e.classList.contains('name')||e.classList.contains('rc-tt')||e.classList.contains('mini-icon')||e.isContentEditable))return true;
     }
     return false;
   }
