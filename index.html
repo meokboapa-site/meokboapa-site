@@ -972,6 +972,13 @@
 .rc-head h3{margin:0 !important;flex:1;min-width:0}
 .rc-img{width:88px;height:88px;object-fit:contain;flex:none;pointer-events:none;-webkit-user-drag:none}
 /* RECIPEIMG_END css */
+.recipe-card.rc-acc{padding:0;overflow:hidden;margin-bottom:10px;scroll-margin-top:110px}
+.rc-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:14px 15px;background:none;border:0;cursor:pointer;font-family:inherit;text-align:left;color:inherit}
+.rc-tt{flex:1;min-width:0;font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.rc-toggle .ar{font-size:11px;color:var(--ink-soft);transition:transform .18s}
+.rc-acc.open .rc-toggle .ar{transform:rotate(180deg)}
+.rc-body{display:none;padding:0 18px 18px}
+.rc-acc.open .rc-body{display:block}
 
 
 /* MENUIMG_BEGIN css */
@@ -6720,9 +6727,12 @@ function buildRecipePage(container, stage){
   recipes.forEach((r,idx)=>{
     const cid = 'rc'+idx;
     const card=document.createElement('div');
-    card.className='recipe-card';
+    /* 레시피가 여러 개면 펼친 카드가 쌓여 스크롤이 길어져서, 끼니 메뉴처럼 접어 두고 하나씩 엽니다 */
+    card.className='recipe-card rc-acc';
     card.innerHTML = `
-      ${rcHead(r.name)}
+      <button class="rc-toggle" type="button" aria-expanded="false">${RECIPE_IMG[r.name] ? '<img class="mn-thumb" src="/dogam/r/'+RECIPE_IMG[r.name]+'.webp" alt="" loading="lazy" decoding="async" draggable="false">' : ''}<span class="rc-tt">${r.name}</span><span class="ar">▾</span></button>
+      <div class="rc-body">
+      ${typeof mbMadeRow==='function' ? mbMadeRow(r.name) : ''}
       <div class="selector-row"><span class="selector-label">그릇</span><div class="ratio-btns" id="${cid}-meal"></div></div>
       <div class="selector-row"><span class="selector-label">개월수</span><div class="ratio-btns" id="${cid}-month"></div></div>
       <div class="selector-row"><span class="selector-label">배죽</span><div class="ratio-btns" id="${cid}-ratio"></div><span class="ratio-hint" id="${cid}-hint"></span></div>
@@ -6730,8 +6740,18 @@ function buildRecipePage(container, stage){
       <div class="amount-box" id="${cid}-amt"></div>
       <div id="${cid}-subs"></div>
       <div class="tool-grid" id="${cid}-tools"></div>
-      ${useDivider ? `<button class="divider-toggle-btn${dividerCart.some(c=>c.name===r.name)?' active':''}" id="${cid}-divider-btn" data-rname="${r.name.replace(/"/g,'&quot;')}" type="button">${dividerCart.some(c=>c.name===r.name)?`🍚 칸막이에 담김 ×${dividerCart.filter(c=>c.name===r.name).length} · 한 칸 더`:'🍚 밥솥 칸막이로 조리하기'}</button>` : ''}`;
+      ${useDivider ? `<button class="divider-toggle-btn${dividerCart.some(c=>c.name===r.name)?' active':''}" id="${cid}-divider-btn" data-rname="${r.name.replace(/"/g,'&quot;')}" type="button">${dividerCart.some(c=>c.name===r.name)?`🍚 칸막이에 담김 ×${dividerCart.filter(c=>c.name===r.name).length} · 한 칸 더`:'🍚 밥솥 칸막이로 조리하기'}</button>` : ''}
+      </div>`;
     oneBowlGroup.appendChild(card);
+    card.querySelector('.rc-toggle').onclick = function(){
+      const willOpen = !card.classList.contains('open');
+      oneBowlGroup.querySelectorAll('.rc-acc.open').forEach(x=>{ x.classList.remove('open'); x.querySelector('.rc-toggle').setAttribute('aria-expanded','false'); });
+      if(willOpen){
+        card.classList.add('open'); this.setAttribute('aria-expanded','true');
+        try{ gtag('event','recipe_open',{recipe:r.name, stage:stage}); }catch(e){}
+        setTimeout(()=>{ try{ card.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 60);
+      }
+    };
 
     (function(){
       const allNames = [r.protein.name, ...r.veg.map(v=>v.name)];
