@@ -1269,6 +1269,7 @@ document.addEventListener('DOMContentLoaded',function(){fix(document);new Mutati
 <div id="settingsRow"></div>
 
 <div class="stage-nav"><div class="stage-nav-rail" id="stageNavWrap"><button class="navarrow left" id="navLeft" type="button" aria-label="이전 탭 보기">‹</button><div class="stage-nav-inner" id="stageNav"></div><button class="navarrow right" id="navRight" type="button" aria-label="다음 탭 보기">›</button></div></div>
+<style>#stageBody:empty{min-height:100vh}</style>
 <div id="stageBody"></div>
 <div class="trust-strip tail"><div class="trust-inner">
   <div class="trust-badges">
@@ -3603,7 +3604,7 @@ function renderProfileBar(editing){
   const wrap = document.getElementById('profileBar');
   const hasAny = !!((babyProfile && babyProfile.birthday) || weaningStart);
   const er = `<button type="button" class="er-strip" onclick="mbGoCare()"><b>${mbIc('siren')} 급할 때</b><span>목에 걸렸을 때 · 열날 때 병원 신호</span><i>›</i></button>`;
-  let folded = false; try{ folded = localStorage.getItem('profileFolded') === '1'; }catch(e){}
+  let folded = false; try{ folded = localStorage.getItem('profileFolded') !== '0'; }catch(e){}
   if(!editing){
     const parts=[];
     if(!hasAny) parts.push(folded ? '<strong>우리 아이 설정</strong>' : '<strong>우리 아이 날짜로 맞추기</strong> · 생일·시작일을 넣으면 오늘 며칠째인지 보여드려요');
@@ -4722,12 +4723,24 @@ function isPhoneLike(){
   return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))
     || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 }
-function prefetchStartDownloads(){
+function prefetchStartDownload(k){
   if(typeof fetch !== 'function' || typeof File !== 'function') return;
-  Object.entries(START_DL).forEach(([k,f])=>{
-    if(startDlFiles[k]) return;
-    fetch(f.url).then(r=>r.ok?r.blob():null).then(b=>{ if(b) startDlFiles[k] = new File([b], f.name, {type:f.type}); }).catch(()=>{});
-  });
+  const f = START_DL[k];
+  if(!f || startDlFiles[k] || startDlLoading[k]) return;
+  startDlLoading[k] = true;
+  fetch(f.url).then(r=>r.ok?r.blob():null).then(b=>{ if(b) startDlFiles[k] = new File([b], f.name, {type:f.type}); }).catch(()=>{}).then(()=>{ startDlLoading[k] = false; });
+}
+const startDlLoading = {};
+/* 접속만으로 받지 않아요: 사용자가 화면을 만지거나 넘긴 뒤, 그리고 버튼이 실제로 화면에 보일 때만 미리 받아 둬요(데이터·속도 절약) */
+const startDlTouched = new Promise(res=>{ ['scroll','touchstart','pointerdown','keydown'].forEach(t=>window.addEventListener(t, ()=>res(), {once:true, passive:true})); });
+function prefetchWhenSeen(a){
+  if(typeof IntersectionObserver !== 'function') return;
+  const io = new IntersectionObserver(es=>{
+    if(!es.some(x=>x.isIntersecting)) return;
+    io.disconnect();
+    startDlTouched.then(()=>prefetchStartDownload(a.getAttribute('data-dl')));
+  }, {rootMargin:'200px'});
+  io.observe(a);
 }
 function showStartDlSheet(kind){
   const old = document.getElementById('spDlSheet'); if(old) old.remove();
@@ -4747,7 +4760,7 @@ function showStartDlSheet(kind){
 function bindStartDownloads(container){
   const links = container.querySelectorAll('[data-dl]');
   if(!links.length) return;
-  if(isPhoneLike()) setTimeout(prefetchStartDownloads, 1500);
+  if(isPhoneLike()) links.forEach(prefetchWhenSeen);
   links.forEach(a=>{
     a.addEventListener('click', e=>{
       const kind = a.getAttribute('data-dl');
@@ -4762,7 +4775,7 @@ function bindStartDownloads(container){
         });
       } else {
         showStartDlSheet(kind);
-        prefetchStartDownloads();
+        prefetchStartDownload(kind);
       }
     });
   });
@@ -10628,8 +10641,9 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
     var sb=document.getElementById('shareAppBtn'), ti=document.querySelector('.trust-strip.tail .trust-inner');
     if(web && sb && ti){ var c=document.createElement('button'); c.type='button'; c.className='pv-share'; c.innerHTML='🔗 친구에게 공유하기'; c.onclick=function(){ sb.click(); }; ti.appendChild(c); }
   }
-  try{ if(localStorage.getItem('profileFolded')===null){ localStorage.setItem('profileFolded','1'); if(typeof renderProfileBar==='function') renderProfileBar(); } }catch(e){}
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
+  try{ if(localStorage.getItem('profileFolded')===null){ localStorage.setItem('profileFolded','1'); } }catch(e){}
+  /* 첫 화면이 그려진 뒤에 끼워 넣으면 아래가 밀려서, 바로 실행해요(이 위치에선 필요한 요소가 이미 있음) */
+  go();
 })();
 </script>
 <!-- DESIGN_V2_END -->

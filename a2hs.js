@@ -144,11 +144,13 @@
     /* 아이폰: 앱스토어 정식 앱이 나왔으니 '홈 화면에 추가' 안내 대신 앱스토어 카드 (앱은 아이폰 전용, 아이패드는 기존 안내 유지) */
     var APPSTORE_URL = 'https://apps.apple.com/kr/app/id6834141266';
     var isIphone = /iPhone|iPod/i.test(ua);
+    /* 닫기(✕)를 누르면 그날 하루만 숨기고, 다음 날(휴대폰 날짜 기준)엔 다시 보여줘요 */
+    function storeClosedToday(){ try{ return localStorage.getItem('appstore_hide_day') === new Date().toDateString(); }catch(e){ return false; } }
     function buildStore(asBar){
       var box = document.createElement('div'); box.className = 'a2hs' + (asBar ? ' a2hs-bar' : ''); if(!asBar) box.style.position = 'relative';
       box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>이유식노트 앱 · 무료</b><small>시기별 메뉴, 99가지 재료도감, 필요한 알림까지 폰에서 바로</small></div><a class="go" href="' + APPSTORE_URL + '" target="_blank" rel="noopener" aria-label="App Store에서 다운로드" style="flex:0 0 auto;line-height:0;text-decoration:none"><img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" style="width:96px;height:auto;border-radius:0;flex:none;display:block"></a><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
       box.querySelector('.go').addEventListener('click', function(){ ga('appstore_click', {where: asBar ? 'app' : 'page'}); });
-      box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); ga('appstore_close'); });
+      box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); try{ localStorage.setItem('appstore_hide_day', new Date().toDateString()); }catch(e){} ga('appstore_close'); });
       var sp = document.createElement('div'); sp.style.display = 'none';
       return [box, sp];
     }
@@ -210,12 +212,13 @@
     function mount(){
       if(isApp && isAndroid && Date.now() < TESTER_UNTIL && testerBar()) return;
       if(isApp){
-        var hidden = 0, hideDays = 14; try{ if(isIphone){ hidden = 0; } else { hidden = +(localStorage.getItem('a2hs_hide') || 0); } }catch(e){}
+        var hidden = 0, hideDays = 14; try{ if(isIphone){ if(storeClosedToday()) return; } else { hidden = +(localStorage.getItem('a2hs_hide') || 0); } }catch(e){}
         if(hidden && Date.now() - hidden < hideDays*864e5) return;
         var tryShow = function(){ var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('open')){ setTimeout(tryShow, 2000); return; } var p = build(true); document.body.appendChild(p[1]); document.body.appendChild(p[0]); ga(isIphone ? 'appstore_show' : 'a2hs_show', {where:'app'}); }; setTimeout(tryShow, isIphone ? 300 : 1000);
         return;
       }
       webWording();
+      if(isIphone && storeClosedToday()) return;
       var anchor = document.querySelector('a.cta[href="https://meokboapa.com/"]') || document.querySelector('nav.sitelinks') || document.querySelector('footer');
       if(!anchor) return;
       if(isAndroid && Date.now() < TESTER_UNTIL && path.indexOf('/tester') !== 0 && testerCard(anchor)) return;
