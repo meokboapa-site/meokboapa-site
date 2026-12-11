@@ -1054,6 +1054,8 @@
 .home-grid .hg-wide,.home-grid .fam-banner{grid-column:1/-1}
 .home-grid .ts-main,.home-grid .ts-shop,.home-grid .fam-btn{min-height:76px;margin:0;padding:12px 14px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;width:100%;max-width:none;min-width:0;box-sizing:border-box;font-size:14px}
 .home-grid .ts-main:only-child{grid-column:1/-1}
+/* 시작 전 D-day 칸: '아직 시작 전이에요' 상자와 같은 노란 바탕·붉은 글씨 */
+.home-grid .ts-main.ts-wait{background:#FBF1D3;border:1.5px solid #E9D6A0;color:#B23A3A}.home-grid .ts-main.ts-wait small,.home-grid .ts-main.ts-wait b,.home-grid .ts-main.ts-wait .ts-sub{color:#B23A3A;opacity:1}
 .home-grid .ts-shop,.home-grid .fam-btn{background:#fff;border:1.5px solid var(--moss);color:var(--moss-deep);font-weight:800;cursor:pointer}
 .home-grid .ts-main small,.home-grid .ts-shop small,.home-grid .fam-btn small{font-size:11.5px;font-weight:700;opacity:.8;display:block}
 .home-grid .ts-main b,.home-grid .ts-shop b,.home-grid .fam-btn b{font-size:15px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -3591,12 +3593,26 @@ function todayStripHtml(){
       return `<div class="today-strip"><button type="button" class="ts-main" onclick="mbGoStage('${label}')"><small>오늘 · ${label} ${day}일차</small><b>${st.rest?'쉬는 날 — 먹어본 재료로':st.title}</b>${mbTodayBadgeHtml(stage, day)}</button>
         ${n?`<button type="button" class="ts-shop" onclick="openShop('${stage}',${day})"><small>이번 주 장보기</small><b>${mbIc('cart')} ${n}개 ›</b>${(()=>{ const k = mbTopTodoCount(stage, day); return k ? `<span class="ts-sub">새로 만들 토핑 ${k}종</span>` : ''; })()}</button>`:''}</div>`;
     }
+    const left = mbStartLeft();
+    if(left){
+      const st = START_PLAN[0], n = shopItemsForWeek('start', 1).length;
+      return `<div class="today-strip"><button type="button" class="ts-main ts-wait" onclick="mbGoStage('초기')"><small>이유식 시작까지 · ${mbStartDateKo()}</small><b style="font-size:24px;line-height:1.2">D-${left}</b><span class="ts-sub">첫날: ${st.title}</span></button>
+        ${n?`<button type="button" class="ts-shop" onclick="openShop('start',1)"><small>첫 주 장보기 미리보기</small><b>${mbIc('cart')} ${n}개 ›</b>${(()=>{ const k = mbTopTodoCount('start', 1); return k ? `<span class="ts-sub">새로 만들 토핑 ${k}종</span>` : ''; })()}</button>`:''}</div>`;
+    }
     return `<button type="button" class="today-strip ts-hint" onclick="mbGoStage(getStageForAge(computeAgeMonths(babyProfile.birthday)))"><small>이유식 시작한 날을 넣으면</small><b>오늘 며칠째인지 · 이번 주 장보기가 여기 떠요 ›</b></button>`;
   }catch(e){ return ''; }
 }
 function mbGoStage(label){
   const btn = [...document.querySelectorAll('.stab')].find(b=>b.textContent===label);
   if(btn){ btn.click(); setTimeout(()=>{ const pg=document.querySelector('.subpage.active'); const t=pg&&(pg.querySelector('.sp-set')||pg.querySelector('.sp-today')); if(t){ const stk=[...document.querySelectorAll('.stage-nav,.subnav')].filter(e=>e.offsetParent).reduce((s,e)=>s+e.getBoundingClientRect().height,0); window.scrollTo({top: t.getBoundingClientRect().top + scrollY - stk - 12, behavior:'smooth'}); } else btn.scrollIntoView({behavior:'smooth',block:'center'}); },350); }
+}
+/* 시작일이 아직 안 됐으면 남은 날 수 (D-3 이면 3), 아니면 0. 중기·후기가 이미 진행 중이면 0 */
+function mbStartLeft(){
+  try{ const d = startDayNo(); return (d!==null && d<1 && !mbStageLabelNow()) ? 1-d : 0; }catch(e){ return 0; }
+}
+function mbStartDateKo(){
+  const a = new Date(weaningStart + 'T00:00:00');
+  return `${a.getMonth()+1}/${a.getDate()}(${'일월화수목금토'[a.getDay()]})`;
 }
 function mbStageLabelNow(){
   try{
@@ -3619,7 +3635,7 @@ function renderProfileBar(editing){
     const parts=[];
     if(!hasAny) parts.push(folded ? '<strong>우리 아이 설정</strong>' : '<strong>우리 아이 날짜로 맞추기</strong> · 생일·시작일을 넣으면 오늘 며칠째인지 보여드려요');
     if(babyProfile && babyProfile.birthday) parts.push(`<strong>생후 ${computeAgeMonths(babyProfile.birthday)}개월</strong>`);
-    const day=mbStageLabelNow(); if(day) parts.push(`<strong>${day}</strong>`);
+    const day=mbStageLabelNow(); if(day) parts.push(`<strong>${day}</strong>`); else if(mbStartLeft()) parts.push(`<strong>이유식 시작 D-${mbStartLeft()}</strong>`);
     if(hasAny || folded) parts.push(`${appSettings.saltPref} · ${appSettings.prepPref}${MB_NOREST?' · 일요일 포함':''}`);
     wrap.innerHTML = `<div class="profile-wrap"><div class="profile-card">
       <div class="p-info">${parts.join(' · ')}</div>
@@ -3632,7 +3648,7 @@ function renderProfileBar(editing){
       <div class="pf-title">우리 아이 설정</div>
       <div class="pf-row"><label for="pfBirthday">생일</label><input type="date" id="pfBirthday" value="${p.birthday||''}">${p.birthday?'<button type="button" class="pf-x" data-x="pfBirthday">지우기</button>':''}</div>
       <div class="pf-row"><label for="pfStart">이유식 시작한 날</label><input type="date" id="pfStart" value="${weaningStart||''}">${weaningStart?'<button type="button" class="pf-x" data-x="pfStart">지우기</button>':''}</div>
-      <div class="pf-hint">시작 전이면 비워두세요. 넣으면 오늘 며칠째인지, 오늘 뭘 먹일지 바로 보여드려요.</div>
+      <div class="pf-hint">시작 예정일을 미리 넣어도 돼요. D-며칠과 첫 주 장보기를 먼저 보여드려요.</div>
       <div class="pf-row"><label>기본 간</label><div class="ratio-btns" id="pfSalt"></div></div>
       <div class="pf-row"><label>손질 방식</label><div class="ratio-btns" id="pfPrep"></div></div>
       <label class="sp-norest pf-norest"><input type="checkbox" id="pfNoRest" ${MB_NOREST?'checked':''}><span><b>일요일에도 새 재료 넣기</b><small>일요일에 여는 소아과가 가까우면 켜세요. 쉬는 날이 빠지고 뒤 일정이 당겨져요. 초기·중기·후기에 모두 적용돼요.</small></span></label>
@@ -4631,7 +4647,7 @@ function shopMakeHtml(stage, day){
   const unit = m.gmin===m.gmax ? m.gmin+'g' : m.gmin+'~'+m.gmax+'g';
   const partsTxt = Object.keys(m.parts).length ? `<div class="mk-row"><span>재료별 총량</span><b>${Object.keys(m.parts).map(k=>k+' '+m.parts[k]+'g').join(' · ')}</b></div>` : '';
   const nf = false && m.noFreeze.length ? `<div class="mk-note">❄️ <b>${m.noFreeze.join('·')}</b>${hasJongKo(m.noFreeze[m.noFreeze.length-1])?'은':'는'} 큐브로 얼리지 않아요 — 그날 먹을 만큼만 따로 준비해요.</div>` : '';
-  return `<div class="shop-make"><b>${mbIc('cube')} 이번 주 만들 양</b>
+  return `<div class="shop-make"><b>${mbIc('cube')} ${stage==='start'&&mbStartLeft()?'첫 주':'이번 주'} 만들 양</b>
     <div class="mk-row"><span>하루 ${m.meals}끼 × ${m.days}일</span><b>한 끼 분량 소분 ${m.portions}개</b></div>
     <div class="mk-row"><span>한 끼 ${unit} 기준</span><b>총 약 ${m.total}g</b></div>${partsTxt}${nf}
     <small>식단표 기준이에요. 아이가 먹는 양은 다 달라서 남기거나 더 먹으면 맞춰서 조금씩 조절하세요.</small></div>`;
@@ -4680,7 +4696,7 @@ function openShop(stage, day){
   let el = document.getElementById('shopSheet');
   if(!el){ el = document.createElement('div'); el.id = 'shopSheet'; document.body.appendChild(el); }
   el.innerHTML = `<div class="shop-bg" onclick="closeShop()"></div><div class="shop-box">
-    <div class="shop-hd"><div><b>${mbIc('cart')} 이번 주 장보기</b><small>${stName} ${day}~${day+6}일차 · 먹보 아빠네가 실제로 쓴 것</small></div><button type="button" onclick="closeShop()" aria-label="닫기">✕</button></div>
+    <div class="shop-hd"><div><b>${mbIc('cart')} ${stage==='start'&&mbStartLeft()?'첫 주 장보기 미리보기':'이번 주 장보기'}</b><small>${stage==='start'&&mbStartLeft()?mbStartDateKo()+' 시작 · D-'+mbStartLeft()+' · ':''}${stName} ${day}~${day+6}일차 · 먹보 아빠네가 실제로 쓴 것</small></div><button type="button" onclick="closeShop()" aria-label="닫기">✕</button></div>
     ${shopMakeHtml(stage, day)}
     ${mbTopShopHtml(stage, day)}
     <p class="shop-tip">장보러 가기를 누르면 먹보 아빠네가 고른 상품으로 바로 가요. 다녀오면 ✓ 표시되고, 집에 있는 건 체크해서 빼두세요.</p>
@@ -4799,8 +4815,8 @@ function buildStartPage(container){
   let today = '';
   if(weaningStart && day !== null){
     if(day < 1){
-      today = `<div class="sp-today wait"><div class="sp-t">아직 시작 전이에요</div>
-        <div class="sp-d">${weaningStart}부터 1일차로 세어드릴게요.</div></div>`;
+      today = `<div class="sp-today wait"><div class="sp-t">이유식 시작 D-${1-day}</div>
+        <div class="sp-d">${mbStartDateKo()}부터 1일차로 세어드릴게요. 장은 미리 봐두세요.</div>${shopItemsForWeek('start',1).length?`<button type="button" class="shop-open" onclick="openShop('start',1)">${mbIc('cart')} 첫 주 장보기 미리보기 <b>${shopItemsForWeek('start',1).length}개</b> <span>한 번에 보기 ›</span></button>`:''}</div>`;
     } else if(cur === null){
       today = `<div class="sp-today done"><div class="sp-t">${day}일차 — 5주 코스를 마쳤어요</div>
         <div class="sp-d">아래 <b>그다음은</b> 항목을 보시고, 중기로 넘어갈 준비를 하시면 됩니다.</div></div>`;
@@ -9976,7 +9992,7 @@ function mbTopShopHtml(stage, day){
   let cube = ''; try{ const l = getCoupangLinks('큐브_20ml').find(x=>x.url); if(l) cube = `<a class="tp-cube" href="${l.url}" target="_blank" rel="noopener sponsored">20ml 12구 큐브 보러가기 ›</a>`; }catch(e){}
   const liveAll = mbTopLoad().map(t=>({t, i: mbTopInfo(t)})).filter(x=>!x.i.done).sort((a,b)=>a.i.dleft - b.i.dleft);
   if(!todo.length && !warn.length && !skip.length && !owned.length && !liveAll.length) return '';
-  return `<div class="shop-make tp-shop"><b>${mbIc('cube')} 이번 주 토핑</b>
+  return `<div class="shop-make tp-shop"><b>${mbIc('cube')} ${stage==='start'&&mbStartLeft()?'첫 주':'이번 주'} 토핑</b>
     ${warn.map(x=>`<div class="mk-note">⏰ <b>${mbTopEsc(x.t.name)}</b> ${x.i.late ? '소비기한이 지났어요' : '소비기한 D-' + x.i.dleft} · 남은 ${x.i.left}개</div>`).join('')}
     ${owned.map(o=>`<div class="mk-row"><span class="tp-nm">${mbTopIcon(o.n.name)}<span>${mbTopEsc(o.n.name)} <small>${o.n.d0}일차 새 재료</small></span></span><b>🧊 ${o.left}개 보유 · 새로 안 만들어도 돼요</b></div>`).join('')}
     ${todo.map(n=>`<div class="mk-row tp-new"><span class="tp-nm">${mbTopIcon(n.name)}<span>${mbTopEsc(n.name)} <small>${n.d0}일차 새 재료</small></span></span><span class="tp-q"><input type="number" inputmode="numeric" min="1" max="60" value="12" aria-label="만든 큐브 개수">개 <button type="button" onclick="mbTopQuick(this,'${encodeURIComponent(n.name)}')">만들었어요</button></span></div>`).join('')}
