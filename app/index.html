@@ -556,9 +556,9 @@
   #dividerBar.show{display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:560px; margin:0 auto;}
   #dividerBar .db-label{font-size:13px; font-weight:700; color:var(--moss-deep);}
   #dividerBar .db-btn{background:var(--apricot); color:#fff; border:none; padding:10px 18px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer;}
-  #coupangDisclosure{display:none; max-width:560px; margin:0 auto; padding:10px 20px 20px; font-size:10.5px; color:var(--ink-soft); text-align:center; line-height:1.5;}
+  #coupangDisclosure{display:none; max-width:560px; margin:4px auto 12px; padding:8px 12px; font-size:12.5px; font-weight:400; color:#3a3a3a; background:#f3f6f3; border-left:3px solid #4b6b54; border-radius:4px; text-align:left; line-height:1.55;}
   #coupangDisclosure.show{display:block;}
-  .coupang-notice{font-size:10px; line-height:1.5; color:var(--ink-soft); opacity:.75; margin:10px 0 0;}
+  .coupang-notice{font-size:12.5px; line-height:1.55; color:#3a3a3a; font-weight:400; background:#f3f6f3; border-left:3px solid #4b6b54; border-radius:4px; padding:8px 11px; margin:6px 0 12px;}
   .lc-overlay{position:fixed; inset:0; background:rgba(46,43,36,0.55); display:none; align-items:center; justify-content:center; z-index:60; padding:20px;}
   .lc-overlay.open{display:flex;}
   .lc-box{background:var(--panel); width:100%; max-width:340px; border-radius:20px; padding:22px 20px 18px; box-shadow:0 20px 60px rgba(46,43,36,0.35); text-align:center;}
@@ -1998,7 +1998,7 @@ function hubGridHtml(key, title, gi){
 }
 /* 쿠팡 파트너스 필수 고지. 공식 문구는 "~수수료를 제공받습니다"라 '받을 수 있습니다'처럼
    완화해서 쓰면 안 됩니다. 링크가 노출되는 화면(모달 포함)마다 함께 보이도록 스니펫으로 재사용합니다. */
-const COUPANG_NOTICE = '이 앱은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+const COUPANG_NOTICE = ((typeof MB_APP_MODE!=='undefined' && MB_APP_MODE) ? '이 앱은' : '이 페이지는') + ' 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 function coupangNoticeHtml(){ return `<p class="coupang-notice">${COUPANG_NOTICE}</p>`; }
 function updateCoupangDisclosure(){
   const bar = document.getElementById('coupangDisclosure');
@@ -4839,14 +4839,14 @@ function openShop(stage, day){
   if(!el){ el = document.createElement('div'); el.id = 'shopSheet'; document.body.appendChild(el); }
   el.innerHTML = `<div class="shop-bg" onclick="closeShop()"></div><div class="shop-box">
     <div class="shop-hd"><div><b>${mbIc('cart')} ${stage==='start'&&mbStartLeft()?'첫 주 장보기 미리보기':'이번 주 장보기'}</b><small>${stage==='start'&&mbStartLeft()?mbStartDateKo()+' 시작 · D-'+mbStartLeft()+' · ':''}${stName} ${day}~${day+6}일차 · 먹보 아빠네가 실제로 쓴 것</small></div><button type="button" onclick="closeShop()" aria-label="닫기">✕</button></div>
+    ${coupangNoticeHtml()}
     ${shopMakeHtml(stage, day)}
     ${mbTopShopHtml(stage, day)}
     <p class="shop-tip">장보러 가기를 누르면 먹보 아빠네가 고른 상품으로 바로 가요. 다녀오면 ✓ 표시되고, 집에 있는 건 체크해서 빼두세요.</p>
     <ul class="shop-list">${rows}</ul>
     ${mbDealsHtml()}
     <div class="shop-more"><b>다른 육아용품도 찾아보기</b>
-      <div class="shop-chips">${[['기저귀','iObklqX9uC'],['분유','iObtP73xZY'],['물티슈','iObt9wnROn'],['아기 우유','iObus44KES'],['아기 세제','iObuMurWWO'],['육아용품 전체 ›','iObu6jUbkW']].map(([c,id])=>`<a href="https://link.coupang.com/a/${id}" target="_blank" rel="noopener sponsored" onclick="try{gtag('event','shop_more',{q:'${c}'})}catch(e){}">${c}</a>`).join('')}</div></div>
-    <p class="shop-note">${COUPANG_NOTICE}</p></div>`;
+      <div class="shop-chips">${[['기저귀','iObklqX9uC'],['분유','iObtP73xZY'],['물티슈','iObt9wnROn'],['아기 우유','iObus44KES'],['아기 세제','iObuMurWWO'],['육아용품 전체 ›','iObu6jUbkW']].map(([c,id])=>`<a href="https://link.coupang.com/a/${id}" target="_blank" rel="noopener sponsored" onclick="try{gtag('event','shop_more',{q:'${c}'})}catch(e){}">${c}</a>`).join('')}</div></div></div>`;
   el.hidden = false; document.body.style.overflow = 'hidden';
 }
 function closeShop(){ const el = document.getElementById('shopSheet'); if(el) el.hidden = true; document.body.style.overflow = ''; }
@@ -4981,6 +4981,7 @@ function buildStartPage(container){
   });
 
   container.innerHTML = `
+    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('start')}
     <div class="sp-order"><span>쌀<small>오트밀</small></span><span>소고기<small class="r">철분</small></span><span>연한 채소<small>이파리</small></span><span class="al">달걀·밀·땅콩<small class="r">알레르기</small></span><span>노란 채소<small>감자 등</small></span></div>
     <div class="sp-dl">
@@ -4992,7 +4993,6 @@ function buildStartPage(container){
     </div>
     ${today}
     ${mbListHtml(START_PLAN, cur, rows)}
-    ${/coupang-link/.test(rows.join('')) ? coupangNoticeHtml() : ''}
 
     <div class="dbox warn"><span class="dbox-label">이것만은</span>
       <b>새 재료는 평일 오전에</b> 시작하세요. 반응이 나오면 바로 소아과에 갈 수 있어야 합니다.
@@ -5041,7 +5041,6 @@ function buildStartPage(container){
       두유제조기 · 초퍼 · 이유식 스푼 · 턱받이 · 저울. 첫 주는 쌀가루라 갈 일이 없지만, 4일차 소고기부터는 갈기 시작해요.
       ${startBuyHtml({buy:[{key:"두유제조기",label:"두유제조기 보러가기"},{key:"손질도구",only:"닌자"},{key:"식사도구_초기",only:"엄마가"},{key:"식사도구_초기",only:"턱받이"},{key:"이유식저울"}]})}
       <a class="sp-blog" style="margin:8px 0 4px;" href="${BLOG_POSTS.tool.url}" target="_blank" rel="noopener">📝 냄비로 30분 젓다가 두유제조기로, 시기별 모드 — 블로그 글 <span>›</span></a></div>
-    ${coupangNoticeHtml()}
 
     <p class="sec-sub">5주를 마치면 아래 재료를 같은 방식(한 가지씩, 3일 이상)으로 이어가시면 돼요.
       순서는 <b>이파리채소 → 당근 같은 노란 채소</b>, 고구마·단호박은 단맛이 강해 일부러 맨 뒤에 두었어요.</p>
@@ -5435,6 +5434,7 @@ function buildMidPage(container){
   const b1 = midBaseBatch(MID_PLAN[0]), b7 = midBaseBatch(MID_PLAN[MID_PLAN.length-1]);
   const rowArr = MID_PLAN.map((st,i)=>midRowHtml(st,i,cur,day)), rows = rowArr.join('');
   container.innerHTML = `
+    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('mid')}
     <div class="sp-dl">
       <a href="/files/mid-weaning-8weeks.pdf" download="이유식_중기_식단표_먹보아빠.pdf" target="_blank" rel="noopener" data-dl="pdf_mid"><b>📥 인쇄용 PDF</b><span>냉장고에 붙이는 8주 달력 + 모듈표</span></a>
@@ -5451,7 +5451,6 @@ function buildMidPage(container){
     </div>
     ${today}
     ${mbListHtml(MID_PLAN, cur, rowArr)}
-    ${/coupang-link/.test(rows) ? coupangNoticeHtml() : ''}
 
     <div class="dbox"><span class="dbox-label">하루 일정 · 분이분이분</span>
       <div class="mp-day"><span>수유</span>→<span class="on">이유식 ①<small>새 재료</small></span>→<span>수유</span>→<span class="on">이유식 ②</span>→<span>수유</span></div>
@@ -5735,6 +5734,7 @@ function buildLatePage(container){
   }
   const rowArr = LATE_PLAN.map((st,i)=>lateRowHtml(st,i,cur,day)), rows = rowArr.join('');
   container.innerHTML = `
+    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('late')}
     <div class="sp-dl">
       <a href="/files/late-weaning-12weeks.pdf" download="이유식_후기_식단표_먹보아빠.pdf" target="_blank" rel="noopener" data-dl="pdf_late"><b>📥 인쇄용 PDF</b><span>냉장고에 붙이는 12주 달력 + 자기주도표</span></a>
@@ -5822,6 +5822,7 @@ function buildLatePage(container){
 function buildToddlerDayPage(container){
   container.className = 'subpage active startpage midpage';
   container.innerHTML = `
+    ${coupangNoticeHtml()}
     <p class="sec-sub">돌 이후엔 <b>하루 3끼 + 간식 1~2번</b>이 기본 틀이에요. 아래는 권장 기준과, 먹보 아빠네가 <b>돌(12개월)부터 실제로 해온 하루</b>예요.</p>
     <div class="dbox tip"><span class="dbox-label">권장 기준</span>
       <ul class="sp-notes" style="margin-top:4px;">
@@ -5861,7 +5862,6 @@ function buildToddlerDayPage(container){
       하루 3끼면 설거지·빨래가 밀려서, <b>긴팔 턱받이 · 물컵 · 자기주도 스푼·포크</b>는 끼니 수(최소 3개)만큼 있는 게 편해요.
       반대로 부모가 떠먹이는 <b>긴 이유식 스푼</b>은 아기가 혼자 쓸 수 없어서 이 시기엔 잘 안 써요.
       ${startBuyHtml({buy:[{key:"식사도구_후기",only:"에디슨"},{key:"식사도구_후기",only:"스스로"},{key:"식사도구_후기",only:"긴팔"},{key:"식사도구_중기"}]})}</div>
-    ${coupangNoticeHtml()}
     <p class="source-note" style="margin-top:10px;">출처 · AAP(돌 이후 우유 양) · 질병관리청 국가건강정보포털 · 아이마다 다를 수 있어요</p>`;
 }
 function goLatePlan(){
@@ -5993,7 +5993,7 @@ function menuToolsHtml(m){
   }).filter(Boolean).join('');
   if(!html) return '';
   return `<div class="sect">이 메뉴에 쓰는 것</div>
-    <div class="mn-tools">${html}</div>${coupangNoticeHtml()}`;
+    ${coupangNoticeHtml()}<div class="mn-tools">${html}</div>`;
 }
 /* 메뉴 카드(아코디언) 한 묶음. 추천레시피·간식·밥태기 탭이 같은 원본을 씁니다 —
    레시피를 한 곳에서 고치면 세 탭에 똑같이 반영되도록요.
@@ -6184,6 +6184,7 @@ function buildIngredientPage(container, stage){
     {id:'cook', label:'조리도구', html: cookToolsHtml(stage)}
   ].filter(g=>g.html);
   container.innerHTML = `
+    ${coupangNoticeHtml()}
     <div class="allergy-banner"><span class="ab-label">🩺 ${stage} 알레르기 테스트 안내</span>${ALLERGY_BANNER[stage] || ''}</div>
     ${toolGroups.length ? `<div class="toolbox">
       <div class="tb-head"><span class="tb-t">🧰 ${stage}에 쓰는 추천 도구</span><span class="tb-hint">눌러서 보기</span></div>
@@ -6235,7 +6236,7 @@ function buildIngredientPage(container, stage){
         btn.classList.add('active');
         const g = toolGroups.find(x=>x.id === btn.dataset.tf);
         body.hidden = false;
-        body.innerHTML = `<div class="tf-links">${g.html}</div>${coupangNoticeHtml()}`;
+        body.innerHTML = `<div class="tf-links">${g.html}</div>`;
       };
     });
   })();
@@ -6467,8 +6468,8 @@ function toggleInlineDetail(cat, item, cardEl){
       </div>
     </div>
     <div class="dbox alert"><span class="dbox-label">알레르기 반응 시</span>두드러기가 얼굴·몸으로 번지거나, 입술·눈이 붓거나, 구토·설사·기침·쌕쌕거림이 같이 오면 즉시 병원으로 가세요(숨쉬기 힘들면 119). <b>입 주변만 살짝 붉고 다른 증상이 없으면</b> 음식이 닿아 생긴 자극일 수 있어요 — 닦아주고 지켜보세요(ASCIA 2026).</div>
-    ${ingBuyHtml}
-    ${ingBuyHtml ? coupangNoticeHtml() : ''}`;
+    ${ingBuyHtml ? coupangNoticeHtml() : ''}
+    ${ingBuyHtml}`;
   cardEl.insertAdjacentElement('afterend', d);
   d.querySelectorAll('.reaction-btn').forEach(btn=>{
     btn.onclick=()=>{
@@ -6774,6 +6775,7 @@ function openDividerModal(){
   const potLinksHtml = coupangLinksHtml("밥솥(칸막이)", "추천 밥솥 칸막이 보러가기");
   box.innerHTML = `
     <button class="modal-close" onclick="closeModal()">✕</button>
+    ${potLinksHtml ? coupangNoticeHtml() : ''}
     <button class="modal-back" type="button" onclick="clearAllStepTimers(); openDividerSheet();">‹ 칸막이 다시 보기</button>
     <h2>밥솥(칸막이)로 한번에 만들기</h2>
     <p class="sec-sub">담은 ${dividerCart.length}칸을 한 번에 쪄서 최대 3끼 분량을 확보해요.</p>
@@ -6781,8 +6783,7 @@ function openDividerModal(){
     ${potLinksHtml ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${potLinksHtml}</div>` : ''}
     ${compartmentsHtml}
     <div class="sec-title" style="font-size:14px; margin-top:16px;">이 순서로 만들어요</div>
-    <div class="steps6">${stepHtml}</div>
-    ${potLinksHtml ? coupangNoticeHtml() : ''}`;
+    <div class="steps6">${stepHtml}</div>`;
   document.getElementById('modalOverlay').classList.add('open');
   clearAllStepTimers();
   stepDefs.forEach((s,i)=>{ if(s.time) wireStepTimer(i, s.time); });
@@ -7385,6 +7386,7 @@ function openToolModal(toolName, amounts){
   ` : '';
   box.innerHTML = `
     <button class="modal-close" onclick="closeModal()">✕</button>
+    ${(toolLinksHtml || storageSectionHtml || stockLink) ? coupangNoticeHtml() : ''}
     ${backFn ? `<button class="modal-back" type="button" id="toolBackBtn">‹ 조리법·재료 다시 고르기</button>` : ''}
     <h2>${toolName==="토핑식" ? "토핑 큐브 조합해서 데우기" : `${withRo(toolName)} 만들기`}</h2>
     <p class="sec-sub">${toppingSub || subtitle}${toolName==="토핑식" ? "" : ` · <strong style="color:var(--moss-deep);">${prep}</strong> 기준`}</p>
@@ -7392,8 +7394,7 @@ function openToolModal(toolName, amounts){
     <p class="sec-sub" style="margin-top:8px;">⏱ 표시된 단계는 시간이 걸리는 과정이에요. ▶ 눌러서 개별로 재보세요.</p>
     <div class="steps6">${stepHtml}</div>
     ${stockLink ? `<div style="margin-top:10px">${stockLink}</div>` : ''}
-    ${storageSectionHtml}
-    ${(toolLinksHtml || storageSectionHtml || stockLink) ? coupangNoticeHtml() : ''}`;
+    ${storageSectionHtml}`;
   document.getElementById('modalOverlay').classList.add('open');
   clearAllStepTimers();
   steps.forEach((s,i)=>{ if(s.time) wireStepTimer(i, s.time); });
@@ -8055,7 +8056,7 @@ function bantaegiPicksHtml(name){
   }).join('');
   if(!html) return '';
   return `<div class="sec-title" style="font-size:13px; margin-top:16px; margin-bottom:6px;">이 레시피에 쓰는 것들</div>
-    <div style="display:flex; flex-wrap:wrap; gap:6px;">${html}</div>${coupangNoticeHtml()}`;
+    ${coupangNoticeHtml()}<div style="display:flex; flex-wrap:wrap; gap:6px;">${html}</div>`;
 }
 /* 유튜브 쇼츠가 있는 질문: 카테고리 → [영상ID, 한 줄 설명, FAQ 페이지 주소(썸네일 위치)] */
 const FAQ_SHORTS = {
@@ -8098,7 +8099,7 @@ function showFaqAnswer(idx){
   const prodHtml = (faq.products && typeof coupangLinksHtml === 'function')
     ? (function(){
         const links = coupangLinksHtml(faq.products[0], faq.products[1] || '보러가기');
-        return links ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">${links}</div>${coupangNoticeHtml()}` : '';
+        return links ? `<div style="margin-top:10px;">${coupangNoticeHtml()}</div><div style="display:flex; flex-wrap:wrap; gap:6px;">${links}</div>` : '';
       })()
     : '';
   const sh = FAQ_SHORTS[faq.category];
@@ -9614,8 +9615,8 @@ function buildAiPage(container){
     <div class="sec-title" style="font-size:14px;margin-top:24px;" id="realPicks">먹보 아빠가 실제로 쓴 것들</div>
     <p class="sec-sub">직접 써보고 괜찮았던 것만 골라뒀어요.</p>
     ${MB_APP_MODE ? '' : `<a style="position:relative;display:flex;flex-direction:column;gap:3px;margin:4px 0 14px;padding:12px 34px 12px 14px;border-radius:12px;background:#EEF3EC;border:1px solid #CFDCCB;color:#34493B;text-decoration:none;" href="/s/birth/" onclick="try{gtag('event','guide_open',{id:'birth',where:'hub'})}catch(e){}"><b style="font-size:14px;display:flex;align-items:center;gap:8px;"><img src="/ui/care/ic-baby.webp" alt="" width="30" height="30" style="flex:none">출산 준비물만 따로 보기</b><small style="font-size:12px;color:#5E6B60;">실제로 산 것만 · 써보니 어땠는지까지</small><span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#7C9A84;">›</span></a>`}
-    ${hubProductsHtml()}
-    ${coupangNoticeHtml()}`;
+    ${coupangNoticeHtml()}
+    ${hubProductsHtml()}`;
   const gridEl = document.getElementById('faqCatGrid');
   const idxOf = {}; FAQ_DATABASE.forEach((f,i)=>{ idxOf[f.category]=i; });
   const used = new Set();
