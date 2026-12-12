@@ -8,4 +8,4 @@ if(i===0){setTimeout(()=>{const n=d.querySelector('.coupang-notice');if(n){f.con
 function show(){const g=document.getElementById('g');g.innerHTML='';document.title='p'+p;
 for(let i=p*8;i<Math.min(U.length,p*8+8);i++){const t=document.createElement('div');t.className='t';
 t.innerHTML='<div class="c">'+(i+1)+'. '+L[i]+'</div>';const f=document.createElement('iframe');f.setAttribute('scrolling','no');f.src=U[i];f.onload=()=>fix(f,i);t.appendChild(f);g.appendChild(t);}}
-show();document.getElementById('nx').onclick=()=>{p++;show();};</script></body></html>
+show();document.getElementById('nx').onclick=()=>{p++;document.getElementById('g').innerHTML='';document.title='p'+p;setTimeout(show,1200);};</script></body></html>
