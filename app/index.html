@@ -2005,10 +2005,26 @@ function coupangNoticeHtml(){ return `<p class="coupang-notice">${COUPANG_NOTICE
 function updateCoupangDisclosure(){
   const bar = document.getElementById('coupangDisclosure');
   if(!bar) return;
-  const hasAny = Object.values(COUPANG_LINKS).some(v=>v);
+  /* 맨 아래 공통 고지는 지금 화면에 쿠팡 링크가 있을 때만 보여 줍니다.
+     재료도감처럼 링크가 하나도 없는 화면에선 숨깁니다. 링크마다 바로 위 고지는 따로 붙어 있어요. */
+  const body = document.getElementById('stageBody');
+  const hasAny = Object.values(COUPANG_LINKS).some(v=>v) && !!body &&
+    [...body.querySelectorAll('a.coupang-link, a[href*="coupang.com"]')].some(a=>!a.closest('.subpage:not(.active)'));
   bar.classList.toggle('show', hasAny);
   if(hasAny) bar.textContent = COUPANG_NOTICE;
 }
+/* 탭을 바꾸거나 카드를 열어 화면 내용이 바뀔 때마다 다시 확인합니다. */
+(function(){
+  let queued = false;
+  const run = ()=>{ queued = false; updateCoupangDisclosure(); };
+  const start = ()=>{
+    const body = document.getElementById('stageBody');
+    if(!body || typeof MutationObserver === 'undefined') return;
+    new MutationObserver(()=>{ if(!queued){ queued = true; requestAnimationFrame(run); } })
+      .observe(body, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 
 const RECIPES_BY_STAGE = {
   "초기": [
