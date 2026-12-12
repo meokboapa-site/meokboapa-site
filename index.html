@@ -1111,7 +1111,8 @@
 .stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row){display:flex;flex-direction:column}
 .stagebody:not(.ns):has(>.subpage.startpage.active>.ql-row)>.subpage.startpage.active{display:contents}
 .stagebody:not(.ns)>.subpage.startpage.active>.ql-row{order:-1}
-.stagebody.ns>.subpage.startpage.active>.coupang-notice,.stagebody>.subpage.startpage.active>.coupang-notice{order:-2}
+/* 쿠팡 고지: 인쇄용 PDF·엑셀 버튼 바로 아래, 첫 날짜 카드 위 (위쪽 버튼은 쿠팡으로 바로 가지 않음) */
+.stagebody.ns>.subpage.startpage.active>.coupang-notice{order:2}
 </style>
 <style id="layout-polish">
 /* v102 레이아웃 정리: 상품 링크는 한 줄짜리 목록 행, 일정 칩은 같은 크기 칸 */
@@ -4852,13 +4853,13 @@ function buildStartPage(container){
   });
 
   container.innerHTML = `
-    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('start')}
     <div class="sp-order"><span>쌀<small>오트밀</small></span><span>소고기<small class="r">철분</small></span><span>연한 채소<small>이파리</small></span><span class="al">달걀·밀·땅콩<small class="r">알레르기</small></span><span>노란 채소<small>감자 등</small></span></div>
     <div class="sp-dl">
       <a href="/files/early-weaning-5weeks.pdf" download="이유식_초기_식단표_먹보아빠.pdf" target="_blank" rel="noopener" data-dl="pdf"><b>📥 인쇄용 PDF</b><span>냉장고에 붙이는 5주 달력 + 주의사항</span></a>
       <a href="/files/early-weaning-5weeks-template.xlsx" download="이유식_초기_식단표_템플릿.xlsx" data-dl="xlsx"><b>📊 엑셀·구글시트</b><span>이름·시작일 넣으면 날짜 자동</span></a>
     </div>
+    ${coupangNoticeHtml()}
     <div class="sp-set">
       ${weaningStart && startWeekdayOf(1)!=='월' ? `<span class="sp-hint sp-wdwarn" style="color:var(--warn);"${MB_NOREST?' hidden':''}>시작일이 ${startWeekdayOf(1)}요일이라 새 재료가 주말에 걸리는 날이 있어요. 그날은 하루 미루고 평일 오전에 시작하세요.</span>`:''}
     </div>
@@ -5305,12 +5306,12 @@ function buildMidPage(container){
   const b1 = midBaseBatch(MID_PLAN[0]), b7 = midBaseBatch(MID_PLAN[MID_PLAN.length-1]);
   const rowArr = MID_PLAN.map((st,i)=>midRowHtml(st,i,cur,day)), rows = rowArr.join('');
   container.innerHTML = `
-    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('mid')}
     <div class="sp-dl">
       <a href="/files/mid-weaning-8weeks.pdf" download="이유식_중기_식단표_먹보아빠.pdf" target="_blank" rel="noopener" data-dl="pdf_mid"><b>📥 인쇄용 PDF</b><span>냉장고에 붙이는 8주 달력 + 모듈표</span></a>
       <a href="/files/mid-weaning-8weeks-template.xlsx" download="이유식_중기_식단표_템플릿.xlsx" data-dl="xlsx_mid"><b>📊 엑셀·구글시트</b><span>시작일 넣으면 날짜 자동 · 반응 메모 칸</span></a>
     </div>
+    ${coupangNoticeHtml()}
     <div class="sp-set">
       <label for="mpStart">중기 시작한 날</label>
       <input type="date" id="mpStart" value="${midStart||''}">
@@ -5605,12 +5606,12 @@ function buildLatePage(container){
   }
   const rowArr = LATE_PLAN.map((st,i)=>lateRowHtml(st,i,cur,day)), rows = rowArr.join('');
   container.innerHTML = `
-    ${coupangNoticeHtml()}
     ${mbQuickLinksHtml('late')}
     <div class="sp-dl">
       <a href="/files/late-weaning-12weeks.pdf" download="이유식_후기_식단표_먹보아빠.pdf" target="_blank" rel="noopener" data-dl="pdf_late"><b>📥 인쇄용 PDF</b><span>냉장고에 붙이는 12주 달력 + 자기주도표</span></a>
       <a href="/files/late-weaning-12weeks-template.xlsx" download="이유식_후기_식단표_템플릿.xlsx" data-dl="xlsx_late"><b>📊 엑셀·구글시트</b><span>시작일 넣으면 날짜 자동 · 반응 메모 칸</span></a>
     </div>
+    ${coupangNoticeHtml()}
     <div class="sp-set">
       <label for="lpStart">후기 시작한 날</label>
       <input type="date" id="lpStart" value="${lateStart||''}">
