@@ -1266,6 +1266,7 @@
 (function(){function fix(root){(root.querySelectorAll?root:document).querySelectorAll('.coupang-link:not([data-cl])').forEach(function(a){a.setAttribute('data-cl','1');if(a.classList.contains('fold-btn')||a.children.length)return;var t=a.textContent.trim(),i=t.indexOf(' — ');var main=i>0?t.slice(0,i):t,sub=i>0?t.slice(i+3):'';a.textContent='';var w=document.createElement('span');w.className='cl-t';var b=document.createElement('span');b.textContent=main;w.appendChild(b);if(sub){var s=document.createElement('small');s.textContent=sub;w.appendChild(s);}a.appendChild(w);});}
 document.addEventListener('DOMContentLoaded',function(){fix(document);new MutationObserver(function(){fix(document)}).observe(document.body,{childList:true,subtree:true});});})();
 </script>
+<style>/*미리보기: 앱과 같게*/#shareAppBtn,.trust-strip,.er-strip{display:none !important}</style>
 </head>
 <body>
 
@@ -10673,7 +10674,7 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
   },true);
 })();
 </script>
-<script src="/a2hs.js?v=340" defer></script>
+
 <style>
 /* 줄바꿈 정돈: 지원되는 기기(iOS 17.5+/Chrome 114+)에서는 브라우저가 알아서 균형 맞춤 */
 #stageBody p,#stageBody li,#stageBody td,#stageBody .note,#stageBody .desc{text-wrap:pretty}
