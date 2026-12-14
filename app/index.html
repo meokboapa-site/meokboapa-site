@@ -10802,9 +10802,9 @@ try{gtag('event','blog_click',{label:(a.textContent||'').trim().slice(0,60),link
   function go(){
     var h=document.querySelector('header'); if(!h || document.querySelector('.pv-tools')) return;
     var web=!(typeof MB_APP_MODE!=='undefined' && MB_APP_MODE);
-    if(web){ document.documentElement.classList.add('pv-web');
-    var a=document.createElement('a'); a.className='pv-cta';
-    a.href='/%EA%B0%80%EC%9D%B4%EB%93%9C/%EC%9D%B4%EC%9C%A0%EC%8B%9D-%EC%A4%80%EB%B9%84%EB%AC%BC/';
+    if(web) document.documentElement.classList.add('pv-web');
+    { var a=document.createElement('a'); a.className='pv-cta';
+    a.href=web?'/%EA%B0%80%EC%9D%B4%EB%93%9C/%EC%9D%B4%EC%9C%A0%EC%8B%9D-%EC%A4%80%EB%B9%84%EB%AC%BC/':'https://meokboapa.com/s/prep/?app=1';
     a.textContent='🛒 이유식 준비물 보기';
     a.onclick=function(){ try{gtag('event','guide_open',{id:'prep',where:'header'})}catch(e){} };
     h.appendChild(a); }
