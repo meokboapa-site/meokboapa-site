@@ -1259,6 +1259,9 @@
 (function(){function fix(root){(root.querySelectorAll?root:document).querySelectorAll('.coupang-link:not([data-cl])').forEach(function(a){a.setAttribute('data-cl','1');if(a.classList.contains('fold-btn')||a.children.length)return;var t=a.textContent.trim(),i=t.indexOf(' — ');var main=i>0?t.slice(0,i):t,sub=i>0?t.slice(i+3):'';a.textContent='';var w=document.createElement('span');w.className='cl-t';var b=document.createElement('span');b.textContent=main;w.appendChild(b);if(sub){var s=document.createElement('small');s.textContent=sub;w.appendChild(s);}a.appendChild(w);});}
 document.addEventListener('DOMContentLoaded',function(){fix(document);new MutationObserver(function(){fix(document)}).observe(document.body,{childList:true,subtree:true});});})();
 </script>
+<!-- 구글 애드센스: meokboapa.com 웹에서만 불러오고, 스토어 앱(Capacitor) 안에서는 불러오지 않음 -->
+<meta name="google-adsense-account" content="ca-pub-9603465030664512">
+<script>(function(){var h=location.hostname;if(h!=="meokboapa.com"&&h!=="www.meokboapa.com")return;try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return;}catch(e){}var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9603465030664512";document.head.appendChild(s);})();</script>
 </head>
 <body>
 
