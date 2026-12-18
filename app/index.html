@@ -4050,6 +4050,7 @@ dogamBtn.className='stab';
 dogamBtn.textContent='📖 재료 도감';
 dogamBtn.onclick=()=>selectDogamPage(dogamBtn);
 stageNav.appendChild(dogamBtn);
+try{ if(location.hash==='#dogam') setTimeout(()=>dogamBtn.click(),0); }catch(e){}
 /* DOGAM_END nav */
 const bantaegiBtn=document.createElement('button');
 bantaegiBtn.className='stab';
