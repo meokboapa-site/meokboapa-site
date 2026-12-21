@@ -9654,7 +9654,7 @@ function closeDisclaimer(){
 const FAM_API = (function(){ try{ const d = localStorage.getItem('mb_api_dev'); if(d && /^http:\/\/localhost:\d+$/.test(d)) return d; }catch(e){} return 'https://meokboapa-api.sentimetal12.workers.dev'; })();
 const MB_IS_NATIVE = (function(){ try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }catch(e){ return false; } })();
 const FAM_RX = [['good','😋','잘 먹음'],['ok','😐','보통'],['no','🙅','거부'],['allergy','⚠️','알레르기 의심']];
-const FAM_APPSTORE = 'https://apps.apple.com/kr/app/id6834141266';
+const FAM_APPSTORE = /Android/i.test(navigator.userAgent||'') ? 'https://play.google.com/store/apps/details?id=com.meokboapa.app' : 'https://apps.apple.com/kr/app/id6834141266';
 let famCode = null, famRole = null, famRx = {};
 try { famCode = localStorage.getItem('mb_fam') || null; famRole = localStorage.getItem('mb_fam_role') || null; famRx = JSON.parse(localStorage.getItem('mb_rx') || '{}') || {}; } catch(e){ famRx = {}; }
 function famSaveRx(){ try{ localStorage.setItem('mb_rx', JSON.stringify(famRx)); }catch(e){} }
@@ -9748,7 +9748,7 @@ function famCardBlob(t){
       x.fillStyle = '#fff'; x.strokeStyle = '#E6DDD0'; x.lineWidth = 3; const rh = 84, bh = rows.length * rh + 20;
       x.beginPath(); x.roundRect ? x.roundRect(90, y, W-180, bh, 28) : x.rect(90, y, W-180, bh); x.fill(); x.stroke();
       rows.forEach(([k,v],i)=>{ const ry = y + 62 + i*rh; x.fillStyle = '#4B6B54'; x.font = F(700,30); x.fillText(k, 130, ry); x.fillStyle = '#2E2B24'; x.font = F(400,30); const ls = wrap(v, W-440, F(400,30)); x.fillText(ls[0] + (ls.length>1?'…':''), 300, ry); });
-      x.fillStyle = '#4B6B54'; x.font = F(700,30); x.fillText('meokboapa.com', 90, H-70); x.fillStyle = '#6B6558'; x.font = F(400,28); x.fillText('· 앱스토어에서 \'먹보아빠\' 검색', 330, H-70);
+      x.fillStyle = '#4B6B54'; x.font = F(700,30); x.fillText('meokboapa.com', 90, H-70); x.fillStyle = '#6B6558'; x.font = F(400,28); x.fillText('· 스토어에서 \'먹보아빠\' 검색', 330, H-70);
       cv.toBlob(b=>resolve(b), 'image/png');
     }catch(e){ resolve(null); }
   });
@@ -10308,7 +10308,7 @@ function mbMonthCardBlob(s){
         y += bh + 26;
       }
       if(s.g.allergy.length){ x.fillStyle = '#6B6558'; x.font = F(400,26); x.fillText('알레르기 의심은 소아과에서 상담하고 판단해요', 90, H-130); }
-      x.fillStyle = '#4B6B54'; x.font = F(700,30); x.fillText('meokboapa.com', 90, H-70); x.fillStyle = '#6B6558'; x.font = F(400,28); x.fillText('· 앱스토어에서 \'먹보아빠\' 검색', 330, H-70);
+      x.fillStyle = '#4B6B54'; x.font = F(700,30); x.fillText('meokboapa.com', 90, H-70); x.fillStyle = '#6B6558'; x.font = F(400,28); x.fillText('· 스토어에서 \'먹보아빠\' 검색', 330, H-70);
       cv.toBlob(b=>resolve(b), 'image/png');
     }catch(e){ resolve(null); }
   });

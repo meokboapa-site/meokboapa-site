@@ -111,9 +111,9 @@
         var b = document.createElement('div'); b.className = 'pc-app';
         b.innerHTML = '<button type="button" class="x" aria-label="닫기">✕</button><div class="hd"><img src="/icons/icon-192.png" alt=""><div><b>이유식노트 앱이 나왔어요</b><small>휴대폰에서 앱으로 받으면 더 편해요</small></div></div>'
           + '<div class="bt"><a class="ios" href="https://apps.apple.com/kr/app/id6834141266" target="_blank" rel="noopener" aria-label="App Store에서 다운로드 (아이폰)"><img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" width="162" height="50"></a>'
-          + '<a class="and" href="/tester/" aria-label="갤럭시는 테스터로 먼저 받기"><small>갤럭시 · 안드로이드</small><b>테스터로 먼저 받기</b></a></div>';
+          + '<a class="and" href="https://play.google.com/store/apps/details?id=com.meokboapa.app" target="_blank" rel="noopener" aria-label="Google Play에서 다운로드 (갤럭시·안드로이드)"><small>갤럭시 · 안드로이드</small><b>Google Play에서 받기</b></a></div>';
         b.querySelector('.ios').addEventListener('click', function(){ ga('appstore_click', {where:'pc'}); });
-        b.querySelector('.and').addEventListener('click', function(){ ga('tester_click', {where:'pc'}); });
+        b.querySelector('.and').addEventListener('click', function(){ ga('playstore_click', {where:'pc'}); });
         b.querySelector('.x').addEventListener('click', function(){ b.remove(); ga('appstore_close', {where:'pc'}); });
         setTimeout(function(){ if(!document.body) return; document.body.appendChild(b); ga('appstore_show', {where:'pc'}); }, 1000);
       };
@@ -143,20 +143,22 @@
 
     /* 아이폰: 앱스토어 정식 앱이 나왔으니 '홈 화면에 추가' 안내 대신 앱스토어 카드 (앱은 아이폰 전용, 아이패드는 기존 안내 유지) */
     var APPSTORE_URL = 'https://apps.apple.com/kr/app/id6834141266';
+    var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.meokboapa.app';
     var isIphone = /iPhone|iPod/i.test(ua);
+    var hasStore = isIphone || isAndroid; /* 아이폰은 App Store, 안드로이드는 Google Play 카드 */
     /* 닫기(✕)를 누르면 그날 하루만 숨기고, 다음 날(휴대폰 날짜 기준)엔 다시 보여줘요 */
     function storeClosedToday(){ try{ return localStorage.getItem('appstore_hide_day') === new Date().toDateString(); }catch(e){ return false; } }
     function buildStore(asBar){
       var box = document.createElement('div'); box.className = 'a2hs' + (asBar ? ' a2hs-bar' : ''); if(!asBar) box.style.position = 'relative';
-      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>이유식노트 앱 · 무료</b><small>시기별 메뉴, 99가지 재료도감, 필요한 알림까지 폰에서 바로</small></div><a class="go" href="' + APPSTORE_URL + '" target="_blank" rel="noopener" aria-label="App Store에서 다운로드" style="flex:0 0 auto;line-height:0;text-decoration:none"><img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" style="width:96px;height:auto;border-radius:0;flex:none;display:block"></a><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
-      box.querySelector('.go').addEventListener('click', function(){ ga('appstore_click', {where: asBar ? 'app' : 'page'}); });
+      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>이유식노트 앱 · 무료</b><small>시기별 메뉴, 99가지 재료도감, 필요한 알림까지 폰에서 바로</small></div><a class="go" href="' + (isIphone ? APPSTORE_URL : PLAY_URL) + '" target="_blank" rel="noopener" aria-label="' + (isIphone ? 'App Store' : 'Google Play') + '에서 다운로드" style="flex:0 0 auto;line-height:0;text-decoration:none">' + (isIphone ? '<img src="/ui/appstore-ko.svg" alt="App Store에서 다운로드" style="width:96px;height:auto;border-radius:0;flex:none;display:block">' : '<span style="display:block;line-height:1.2;text-align:center;font-weight:800;font-size:13px;color:#202124;background:#fff;border:1px solid #DADCE0;border-radius:9px;padding:9px 12px;border-bottom:3px solid #34A853">Google Play</span>') + '</a><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
+      box.querySelector('.go').addEventListener('click', function(){ ga(isIphone ? 'appstore_click' : 'playstore_click', {where: asBar ? 'app' : 'page'}); });
       box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); try{ localStorage.setItem('appstore_hide_day', new Date().toDateString()); }catch(e){} ga('appstore_close'); });
       var sp = document.createElement('div'); sp.style.display = 'none';
       return [box, sp];
     }
 
     function build(asBar){
-      if(isIphone) return buildStore(asBar);
+      if(hasStore) return buildStore(asBar);
       var box = document.createElement('div'); box.className = 'a2hs' + (asBar ? ' a2hs-bar' : '');
       box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>' + (isIOS ? '홈 화면에 추가하기' : '홈 화면에 추가하면 앱처럼 열려요') + '</b><small>' + (isIOS ? '앱스토어 출시를 준비하고 있어요' : '식단표·레시피를 다시 검색할 필요 없이 한 번에') + '</small></div><button type="button" class="go">추가하기</button>' + (asBar ? '<button type="button" class="a2hs-x" aria-label="닫기">✕</button>' : '');
       var sp = document.createElement('div'); sp.className = 'a2hs-steps'; sp.innerHTML = steps;
@@ -181,54 +183,24 @@
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
     window.addEventListener('appinstalled', function(){ ga('a2hs_installed'); document.querySelectorAll('.a2hs,.a2hs-steps').forEach(function(n){ n.remove(); }); });
 
-    /* 안드로이드 앱 테스터 모집 배너 — 앱 홈에서만, 안드로이드만, 닫으면 7일 숨김. 정식 출시되면 이 블록을 지우거나 TESTER_UNTIL 날짜가 지나면 사라져요 */
-    var TESTER_UNTIL = new Date('2027-03-01T00:00:00+09:00').getTime();
-    function testerBar(){
-      var hid = 0; try{ hid = +(localStorage.getItem('tester_hide') || 0); }catch(e){}
-      if(hid && Date.now() - hid < 3*864e5) return false;
-      var box = document.createElement('div'); box.className = 'a2hs a2hs-bar a2hs-g';
-      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>안드로이드 앱 테스터를 모아요</b><small>14일 동안 계속 설치해 두실 분을 찾아요. 그룹에 가입하면 출시 때 설치 링크를 보내드려요</small></div><button type="button" class="go">그룹 가입</button><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
-      box.querySelector('.go').addEventListener('click', function(){ ga('tester_click'); location.href = '/tester/'; });
-      box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); try{ localStorage.setItem('tester_hide', String(Date.now())); }catch(e){} ga('tester_close'); });
-      var tryShow = function(){ var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('open')){ setTimeout(tryShow, 2000); return; } document.body.appendChild(box); ga('tester_show'); };
-      var onSc=function(){ if(scrollY > innerHeight*1.5){ removeEventListener('scroll', onSc); tryShow(); } }; addEventListener('scroll', onSc, {passive:true});
-      return true;
-    }
-
-    /* 앱 홈이 아닌 일반 페이지(메뉴·가이드 등)에서도 안드로이드에게는 '홈 화면에 추가' 카드 대신 테스터 모집 카드 — 닫으면 3일 숨김 */
-    function testerCard(anchor){
-      var hid = 0; try{ hid = +(localStorage.getItem('tester_hide') || 0); }catch(e){}
-      if(hid && Date.now() - hid < 3*864e5) return false;
-      var box = document.createElement('div'); box.className = 'a2hs a2hs-g'; box.style.position = 'relative';
-      box.innerHTML = '<img src="/icons/icon-192.png" alt=""><div class="tx"><b>안드로이드 앱 테스터를 모아요</b><small>14일 동안 설치만 해 두실 분을 찾아요. 그룹에 가입하면 출시 때 설치 링크를 보내드려요</small></div><button type="button" class="go">그룹 가입</button><button type="button" class="a2hs-x" aria-label="닫기">✕</button>';
-      box.querySelector('.go').addEventListener('click', function(){ ga('tester_click', {where:'page'}); location.href = '/tester/'; });
-      box.querySelector('.a2hs-x').addEventListener('click', function(){ box.remove(); try{ localStorage.setItem('tester_hide', String(Date.now())); }catch(e){} ga('tester_close', {where:'page'}); });
-      if(anchor.matches && anchor.matches('a.cta')){ anchor.insertAdjacentElement('afterend', box); }
-      else { anchor.parentNode.insertBefore(box, anchor); }
-      ga('tester_show', {where:'page'});
-      return true;
-    }
-
     function mount(){
-      if(isApp && isAndroid && Date.now() < TESTER_UNTIL && testerBar()) return;
       if(isApp){
-        var hidden = 0, hideDays = 14; try{ if(isIphone){ if(storeClosedToday()) return; } else { hidden = +(localStorage.getItem('a2hs_hide') || 0); } }catch(e){}
+        var hidden = 0, hideDays = 14; try{ if(hasStore){ if(storeClosedToday()) return; } else { hidden = +(localStorage.getItem('a2hs_hide') || 0); } }catch(e){}
         if(hidden && Date.now() - hidden < hideDays*864e5) return;
-        var tryShow = function(){ var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('open')){ setTimeout(tryShow, 2000); return; } var p = build(true); document.body.appendChild(p[1]); document.body.appendChild(p[0]); ga(isIphone ? 'appstore_show' : 'a2hs_show', {where:'app'}); }; setTimeout(tryShow, isIphone ? 300 : 1000);
+        var tryShow = function(){ var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('open')){ setTimeout(tryShow, 2000); return; } var p = build(true); document.body.appendChild(p[1]); document.body.appendChild(p[0]); ga(isIphone ? 'appstore_show' : (isAndroid ? 'playstore_show' : 'a2hs_show'), {where:'app'}); }; setTimeout(tryShow, hasStore ? 300 : 1000);
         return;
       }
       webWording();
-      if(isIphone && storeClosedToday()) return;
+      if(hasStore && storeClosedToday()) return;
       var anchor = document.querySelector('a.cta[href="https://meokboapa.com/"]') || document.querySelector('nav.sitelinks') || document.querySelector('footer');
       if(!anchor) return;
-      if(isAndroid && Date.now() < TESTER_UNTIL && path.indexOf('/tester') !== 0 && testerCard(anchor)) return;
       var p = build(false);
       /* 아이폰: 글 맨 아래까지 내려가는 사람이 적어서, 첫 문단(lede) 바로 아래에 앱스토어 카드를 둠 */
-      var lede = isIphone ? (document.querySelector('.wrap > p.lede') || document.querySelector('.wrap > .faq-a')) : null;
+      var lede = hasStore ? (document.querySelector('.wrap > p.lede') || document.querySelector('.wrap > .faq-a')) : null;
       if(lede){ lede.insertAdjacentElement('afterend', p[0]); p[0].style.margin = '0 0 18px'; ga('appstore_show', {where:'page_top'}); return; }
       if(anchor.matches && anchor.matches('a.cta')){ anchor.insertAdjacentElement('afterend', p[0]); p[0].insertAdjacentElement('afterend', p[1]); }
       else { anchor.parentNode.insertBefore(p[0], anchor); anchor.parentNode.insertBefore(p[1], anchor); }
-      ga(isIphone ? 'appstore_show' : 'a2hs_show', {where:'page'});
+      ga(isIphone ? 'appstore_show' : (isAndroid ? 'playstore_show' : 'a2hs_show'), {where:'page'});
     }
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   }catch(e){}
