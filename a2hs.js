@@ -104,7 +104,7 @@
           + '.pc-app b{display:block;font-size:15px;line-height:1.35}.pc-app small{display:block;font-size:12.5px;color:#6B6558;margin-top:2px;line-height:1.4}'
           + '.pc-app .bt{display:flex;flex-direction:column;gap:8px;margin-top:13px}'
           + '.pc-app .bt a{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:13.5px;padding:11px 12px;border-radius:12px;font-family:inherit}'
-          + '.pc-app .bt a.ios{padding:0;background:none;border-radius:0;line-height:0}.pc-app .bt a.ios img{width:162px;height:50px;border-radius:0;flex:none;margin:0 auto;display:block}.pc-app .bt a.and{padding:0;background:none;border-radius:0;line-height:0}.pc-app .bt a.and img{width:auto;height:58px;border-radius:0;flex:none;margin:-4px auto;display:block}'
+          + '.pc-app .bt a.ios{padding:0;background:none;border-radius:0;line-height:0}.pc-app .bt a.ios img{width:162px;height:50px;border-radius:0;flex:none;margin:0 auto;display:block}.pc-app .bt a.and{padding:0;background:none;border-radius:0;line-height:0}.pc-app .bt a.and img{width:162px;height:auto;border-radius:0;flex:none;margin:-7px auto;display:block}'
           + '.pc-app .x{position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;border:0;background:#6B6558;color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer}';
         document.head.appendChild(s);
         var b = document.createElement('div'); b.className = 'pc-app';
