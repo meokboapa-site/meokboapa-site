@@ -366,6 +366,7 @@
   .mini-tbl td:first-child{white-space:nowrap; color:var(--warn);}
   .mini-tbl tr:last-child td{border-bottom:none;}
 @media(max-width:600px){.mini-tbl,.mini-tbl tbody{display:block}.mini-tbl tr:first-child{display:none}.mini-tbl tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.mini-tbl tr:last-child{border-bottom:none}.mini-tbl td{display:block;border:0!important;padding:2px 0!important;word-break:keep-all;overflow-wrap:anywhere}.mini-tbl td:first-child{font-size:15px;margin-bottom:3px}.mini-tbl td[data-l]+td[data-l]::before{content:attr(data-l) ' · ';color:var(--ink-soft);font-size:12px;font-weight:700}}
+@media(max-width:600px){.mini-tbl.mn-ing tr:first-child{display:block}}
   .mini-tbl .mt-s{font-size:10.5px; color:var(--ink-soft); font-weight:700;}
   .cook-btn{width:100%; background:var(--apricot); color:#fff; border:none; padding:13px 18px; border-radius:12px; font-size:14.5px; font-weight:800; cursor:pointer; min-height:44px; box-shadow:0 4px 14px rgba(232,147,92,0.4); letter-spacing:-0.005em;}
   .cook-btn:active{background:var(--warn);}
@@ -2228,6 +2229,12 @@ const MENUS = [
    steps:["바나나를 포크로 곱게 으깹니다. 덩어리가 남지 않게요.","달걀·분유물을 넣어 섞고, 오트밀 가루와 베이킹파우더를 넣어 되직하게 반죽합니다.","종이호일을 깐 용기에 1.5cm 두께로 평평하게 폅니다. 두꺼우면 속이 덜 익어요.","전자레인지 3분(500W 기준) 또는 180도 오븐 15분. 젓가락을 찔러 반죽이 묻어나지 않으면 완성.","충분히 식힌 뒤 <b>길쭉한 막대 모양</b>으로 자릅니다."],
    tips:["<b>달걀은 전란(노른자+흰자)으로</b> 써요. 반죽 속에서 속까지 완전히 익혀야 합니다. 달걀 테스트(첫 30일 22일차)를 아직 안 했다면 이 빵보다 삶은 달걀로 먼저 확인하세요.","오트밀이 없으면 쌀가루로도 됩니다. 식감이 조금 더 포슬해요.","바나나 대신 으깬 단호박·고구마도 됩니다. 단맛이 덜하면 잘 익은 바나나를 조금 섞으세요.","바나나 자리에 사과나 블루베리를 넣어도 돼요. 먹보 아빠네는 <b>오트밀+사과+달걀</b>, <b>오트밀+블루베리+달걀</b>로도 만들어요. 블루베리는 통째로 넣지 말고 으깨거나 잘라서 넣어요.","<b>쌀가루+애호박+달걀</b>로 만들면 애호박 빵이 돼요.","식힌 뒤 자르세요. 뜨거울 때 자르면 부서집니다."],
    warn:"<b>설탕·소금·꿀은 넣지 마세요.</b> 특히 꿀은 돌 전에 영아 보툴리누스증 위험이 있어 절대 안 됩니다. 그리고 반드시 식혀서, 물이나 수유와 함께 주세요 — 퍽퍽한 빵은 목이 멥니다.", tools:["종이호일"]},
+  {id:"oatcake", name:"오트밀 파운드케이크 (네모)", blog:"https://blog.naver.com/sentimetal12/224530284187", tag:"간식", from:"후기", mins:45,
+   lead:"베이킹파우더 없이 오트밀·바나나·달걀로 굽는 네모 케이크예요. 구운 뒤 요거트를 올리고 과일을 작게 잘라 얹어요. 먹보 아빠네는 크리스마스에 만들었어요.",
+   ing:[["오트밀","40g"],["바나나","2/3개"],["달걀","1개"],["우유 (요리 재료로)","50ml"],["녹인 기버터","10g"],["데코","요거트, 남은 바나나, 블루베리, 딸기"]],
+   steps:["오트밀, 바나나, 달걀, 우유, 녹인 기버터를 한 그릇에 섞어요.","반죽을 네모 틀에 부어요.","175도에서 30분 구워요. 에어프라이어는 기종마다 시간이 달라요.","달걀을 확실히 익히려고 전자레인지에 1분 30초 돌렸어요. 베이킹파우더를 안 써서 이때 반죽이 부풀어 올라요.","구움색을 내려고 180도에서 10분 더 구워요. 젓가락으로 찔러 반죽이 묻어나지 않으면 완성.","식혀서 조각으로 자르고 요거트를 올린 뒤, 작게 자른 바나나·블루베리·딸기를 얹어요."],
+   tips:["블루베리와 딸기는 후기부터 먹일 수 있어요. 후기라면 블루베리는 으깨거나 반으로, 딸기는 으깨거나 5mm 크기로, 완료기에는 세로로 4등분해요. 먹보 아빠네는 블루베리 1/4 크기, 딸기 1/4 또는 작은 큐브로 잘랐어요.","남은 바나나를 올리면 반죽에 다 넣을 때보다 더 맛있었어요. 얇게 썬 바나나는 아기가 집으면 거의 부서져요.","기버터는 후기부터 아주 소량씩 쓰는 재료예요. 우유 알레르기가 있거나 의심되면 소아과와 먼저 상의하세요.","시간은 전자레인지 겸용 오븐 기준이에요. 기기마다 다르니 젓가락 확인이 기준이에요."],
+   warn:"<b>꿀은 돌 전에는 금지예요.</b> 우유는 반죽 재료로 쓰는 소량만 가능하고, 질병관리청은 12개월 이전에는 생우유를 주된 음료로 쓰지 않도록 안내해요. 달걀을 아직 안 먹어 봤다면 이 케이크보다 삶은 달걀로 먼저 확인하세요.", tools:[]},
   {id:"pumpkinball", name:"단호박 소고기 치즈볼", tag:"핑거", from:"완료기", mins:25,
    lead:"단호박 단맛에 소고기를 숨기는 메뉴예요. 고기를 거부하는 시기에 쓰기 좋습니다.",
    ing:[["단호박 찐 것","100g"],["소고기(다짐)","40g"],["아기치즈(무염)","1장"],["쌀가루 또는 전분","1~2큰술"]],
@@ -5997,7 +6004,8 @@ const MENU_PHOTOS = {
   beefstick:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%86%8C%EA%B3%A0%EA%B8%B0-%EC%B1%84%EC%86%8C-%EC%8A%A4%ED%8B%B1/real-hanssang.webp", cap:"단호박을 둥글게, 길게 쪄서 자르고 소고기 스틱이랑 같이 낸 원물 한상차림"},
   wonmul:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%9B%90%EB%AC%BC%EC%8A%A4%ED%8B%B1/real-stick.webp", cap:"당근·브로콜리 원물 스틱"},
   spinachrisotto:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%95%84%EA%B8%B0-%EC%8B%9C%EA%B8%88%EC%B9%98-%ED%81%AC%EB%A6%BC%EB%A6%AC%EC%A1%B0%EB%98%90/real-spinach.webp", cap:"시금치 크림소스에 아기치즈 녹이는 중"},
-  gyeranjjim:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%95%84%EA%B8%B0-%EB%8B%AC%EA%B1%80%EC%B0%9C/real-egg.webp", cap:"당근 넣은 달걀찜. 브로콜리·토마토랑 같이"}
+  gyeranjjim:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%95%84%EA%B8%B0-%EB%8B%AC%EA%B1%80%EC%B0%9C/real-egg.webp", cap:"당근 넣은 달걀찜. 브로콜리·토마토랑 같이"},
+  oatcake:{src:"https://meokboapa.com/%EB%A9%94%EB%89%B4/%EC%95%84%EA%B8%B0-%EC%98%A4%ED%8A%B8%EB%B0%80-%ED%8C%8C%EC%9A%B4%EB%93%9C%EC%BC%80%EC%9D%B4%ED%81%AC/real-cake.webp", cap:"크리스마스에 구운 네모 오트밀 파운드케이크"}
 };
 function realPhotoHtml(src, cap, pos){ return `<figure class="real-photo"><img src="${src}" alt="${cap}" loading="lazy" decoding="async"${pos?` style="object-position:${pos}"`:''}><figcaption>📷 먹보 아빠네 실제 사진 · ${cap}</figcaption></figure>`; }
 /* 메뉴마다 '이 메뉴에 쓰는 것' — 재료표와 같은 쿠팡 링크 묶음을 그대로 씁니다. */
@@ -6035,7 +6043,7 @@ function menuCardsHtml(stage, opts){
           <div class="cp-lead">${m.lead}</div>
           ${MENU_PHOTOS[m.id]?realPhotoHtml(MENU_PHOTOS[m.id].src, MENU_PHOTOS[m.id].cap, MENU_PHOTOS[m.id].pos):''}
           <div class="sect">재료</div>
-          <table class="mini-tbl">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
+          <table class="mini-tbl mn-ing">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
           <div class="sect">만들기</div>
           <ol class="mn-steps">${m.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
           ${m.warn?`<div class="alert"><div class="t">⚠ 이것만은</div><div class="d">${m.warn}</div></div>`:''}
@@ -6132,7 +6140,7 @@ function buildMenuPage(container, stage){
           <div class="cp-lead">${m.lead}</div>
           ${MENU_PHOTOS[m.id]?realPhotoHtml(MENU_PHOTOS[m.id].src, MENU_PHOTOS[m.id].cap, MENU_PHOTOS[m.id].pos):''}
           <div class="sect">재료</div>
-          <table class="mini-tbl">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
+          <table class="mini-tbl mn-ing">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
           <div class="sect">만들기</div>
           <ol class="mn-steps">${m.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
           ${m.warn?`<div class="alert"><div class="t">⚠ 이것만은</div><div class="d">${m.warn}</div></div>`:''}
@@ -7968,7 +7976,7 @@ function openSearchResultModal(stage, type, name){
       <h2>${m.name}</h2>
       <p class="sec-sub">${m.from}부터 · 약 ${m.mins}분 · ${m.serv||'1~2회분'}</p>
       <div class="sec-title" style="font-size:14px;">재료</div>
-      <table class="mini-tbl">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
+      <table class="mini-tbl mn-ing">${m.ing.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap;font-weight:700;">${b}</td></tr>`).join('')}</table>
       <div class="sec-title" style="font-size:14px;">만들기</div>
       <ol style="padding-left:20px;margin:4px 0 0;">${m.steps.map(x=>`<li style="font-size:13.5px;line-height:1.75;color:var(--ink-soft);margin-bottom:7px;">${x}</li>`).join('')}</ol>
       ${m.warn?`<div class="dbox warn"><span class="dbox-label">이것만은</span>${m.warn}</div>`:''}
