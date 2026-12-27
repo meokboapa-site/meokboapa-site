@@ -198,7 +198,58 @@ ol.steps li::marker{color:var(--apricot);font-weight:900}
 
 <div class="crumb"><a href="https://meokboapa.com/">먹보 아빠의 이유식노트</a> › 가이드 › 이유식 준비물</div>
 
-<h1>이유식 준비물 — 초기에 실제로 산 것, 나중에 사도 되는 것</h1><p class="cp-notice" style="margin:10px 0 16px;padding:11px 14px;background:#FBF6EA;border:1px solid #E9DDC2;border-radius:10px;color:#444;font-size:13px;line-height:1.55">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<h1>이유식 준비물 — 초기에 실제로 산 것, 나중에 사도 되는 것</h1><p class="cp-notice" style="margin:10px 0 16px;padding:11px 14px;background:#FBF6EA;border:1px solid #E9DDC2;border-radius:10px;color:#444;font-size:13px;line-height:1.55">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div id="pdrop" hidden>
+<style>
+#pdrop{margin:0 0 16px;border:1px solid #cfe0d2;border-radius:14px;background:#EEF4EC;overflow:hidden}
+#pdrop summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
+#pdrop summary::-webkit-details-marker{display:none}
+#pdrop .pd-t{flex:1;min-width:0}#pdrop .pd-t b{display:block;font-size:14.5px;color:var(--moss-deep)}#pdrop .pd-t small{font-size:12px;color:var(--ink-soft)}
+#pdrop .pd-open{font-size:12px;font-weight:700;color:var(--moss-deep);background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+#pdrop .pd-chev{font-size:12px;color:var(--moss-deep);transition:transform .2s}
+#pdrop details[open] .pd-chev{transform:rotate(180deg)}#pdrop details[open] .pd-open{display:none}
+#pdrop .pd-body{background:#fff;border-top:1px solid #cfe0d2}
+#pdrop .pd-note{font-size:12px;color:var(--ink-soft);padding:9px 14px;background:#F8F7F3;border-bottom:1px solid var(--line)}
+#pdrop .pd-chips{display:flex;gap:6px;padding:10px 14px 4px}
+#pdrop .pd-chips button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#F1ECE4;color:#6B5B45;border-radius:99px;padding:5px 12px;cursor:pointer}
+#pdrop .pd-chips button.on{background:var(--moss);border-color:var(--moss);color:#fff}
+#pdrop .pd-row{display:flex;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+#pdrop .pd-row:first-of-type{border-top:0}
+#pdrop .pd-st{flex:0 0 auto;min-width:42px;text-align:center;font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 7px;background:#F1ECE4;color:#6B5B45}
+#pdrop .pd-st.s0{background:#EEF3EC;color:#34493B}
+#pdrop .pd-nm{flex:1;min-width:0}#pdrop .pd-nm b{display:block;font-size:14px;line-height:1.4}#pdrop .pd-nm small{font-size:12px;color:var(--ink-soft)}
+#pdrop .pd-drop{flex:0 0 auto;font-size:13px;font-weight:800;color:#B23A3A;background:#FBEDEA;border-radius:99px;padding:5px 11px}
+#pdrop .pd-go{flex:0 0 auto;font-size:18px;color:#B8AF9C}
+#pdrop .pd-foot{font-size:11.5px;color:var(--ink-soft);padding:9px 14px 12px;border-top:1px solid var(--line)}
+</style>
+<details><summary><span class="pd-t"><b id="pdTitle"></b><small id="pdSub"></small></span><span class="pd-open">열어보기</span><span class="pd-chev">▼</span></summary>
+<div class="pd-body"><div class="pd-note" id="pdNote"></div><div class="pd-chips" id="pdChips"></div><div id="pdList"></div><div class="pd-foot">쿠팡 파트너스 활동의 일환으로 수수료를 제공받아요. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>
+<script>
+(function(){
+var box=document.getElementById('pdrop');if(!box)return;
+var won=function(n){return Number(n).toLocaleString('ko-KR')+'원'};
+Promise.all([fetch('/data/prices.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}),fetch('/data/price-items.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null})]).then(function(v){
+  var P=v[0],I=v[1];if(!P||!I||!P.items)return;
+  var now=Date.now(),rows=[],latest=0;
+  Object.keys(P.items).forEach(function(id){var it=P.items[id],m=I[id];if(!m)return;var t=it.t||Date.parse(P.updated)||0;if(t>latest)latest=t;
+    if(it.drop>0&&now-t<3*864e5)rows.push({id:id,n:m.n,s:m.s,g:m.g,price:it.price,drop:it.drop,t:t})});
+  if(!rows.length)return;
+  rows.sort(function(a,b){return b.drop-a.drop});
+  var total=Object.keys(I).length,max=rows[0].drop;
+  var k=new Date(latest+9*3600e3),h=k.getUTCHours(),ap=h<12?'오전 '+h+'시':(h<18?'오후 '+(h-12)+'시':'밤 '+(h-12)+'시');
+  document.getElementById('pdTitle').textContent='최근 가격 내려간 먹보아빠 추천템 '+rows.length+'개';
+  document.getElementById('pdSub').textContent='웹 등록 '+total+'개 순환 확인 · 최대 -'+won(max);
+  document.getElementById('pdNote').textContent=(k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+ap+' 확인 시점 참고가 · 실제 가격은 쿠팡에서 확인';
+  var cur='all',list=document.getElementById('pdList'),chips=document.getElementById('pdChips');
+  function draw(){list.innerHTML='';rows.filter(function(r){return cur==='all'||r.g===cur}).slice(0,15).forEach(function(r){
+    var a=document.createElement('a');a.className='pd-row';a.href='https://link.coupang.com/a/'+r.id;a.target='_blank';a.rel='sponsored nofollow noopener';
+    a.innerHTML='<span class="pd-st '+(r.s?'s0':'')+'">'+(r.s?r.s+'~':'준비')+'</span><span class="pd-nm"><b></b><small>참고가 '+won(r.price)+'</small></span><span class="pd-drop">-'+won(r.drop)+'</span><span class="pd-go">›</span>';
+    a.querySelector('b').textContent=r.n;list.appendChild(a)})}
+  [['all','전체'],['f','식재료'],['p','용품·간식·책']].forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[1];if(c[0]==='all')b.className='on';
+    b.onclick=function(){cur=c[0];[].forEach.call(chips.children,function(x){x.className=''});b.className='on';draw()};chips.appendChild(b)});
+  draw();box.hidden=false;
+}).catch(function(){});
+})();
+</script></div>
 <p class="lede">먹보 아빠네가 이유식을 하면서 실제로 쓴 도구와 식재료만 모았어요. 처음부터 다 살 필요는 없어요. <b>초기에 필요한 것</b>만 먼저 사고, 나머지는 시기가 오면 사도 돼요.</p>
 <div class="box tip"><b>처음 일주일, 이것만 있으면 시작돼요</b><br>· 냄비 하나(또는 두유제조기) — 쌀미음 끓이기<br>· 이유식 저울 — 재료 10g씩 나누기<br>· 소분 큐브 — 만들어서 얼려두기<br>· 숟가락 하나와 턱받이<br>· 식재료는 유기농 쌀가루(초기용)와 소고기 우둔부터</div>
 <style>@keyframes mbShine{0%,55%{left:-60%}85%,100%{left:130%}}@keyframes mbPulse{0%,100%{box-shadow:0 0 0 0 rgba(75,107,84,0)}50%{box-shadow:0 0 0 3px rgba(75,107,84,.2)}}.mb-hot{position:relative;overflow:hidden;display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#4B6B54;padding:2px 7px;border-radius:100px;line-height:1.3;margin-left:6px;vertical-align:2px;animation:mbPulse 2.4s ease-in-out infinite}.mb-hot::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:mbShine 2.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.mb-hot,.mb-hot::after{animation:none}}</style><a class="mb-season" href="/s/humid/" onclick="try{gtag('event','guide_open',{id:'humid',where:'season_banner'})}catch(e){}" style="display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:11px 34px 11px 13px;border-radius:12px;background:#EEF3EC;border:1px solid #CFDCCB;color:#34493B;text-decoration:none;position:relative;font-size:13.5px;line-height:1.45;word-break:keep-all"><span style="font-size:22px;line-height:1">🌬️</span><span><b style="display:block;font-size:14px">겨울 아기방, 온도·습도·공기질<span class="mb-hot">지금 챙기기</span></b><span style="font-size:12px;color:#5E6B60">신생아부터 맞춘 기준과 가습기 고르는 법</span></span><span style="position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:18px;color:#7C9A84">›</span></a><script>try{if(new Date()>=new Date('2027-03-01')){var _s=document.querySelectorAll('.mb-season');_s[_s.length-1].style.display='none';}}catch(e){}</script>
