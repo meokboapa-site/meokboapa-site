@@ -1016,6 +1016,25 @@
 .shop-go.ghost{background:none;color:var(--moss-deep,#3c5a40);border:1px solid var(--line,#ddd)}
 .shop-drop{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:100px;background:#fdebe1;color:#B23A3A;font-size:11px;font-style:normal;font-weight:700;vertical-align:2px}
 .shop-dropnote{display:block;font-size:11.5px;color:#B23A3A;margin-top:3px}
+.pdrop{margin:10px 0 14px;border:1px solid #cfe0d2;border-radius:14px;background:#EEF4EC;overflow:hidden}
+.pdrop summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.pdrop summary::-webkit-details-marker{display:none}
+.pdrop .pd-t{flex:1;min-width:0}.pdrop .pd-t b{display:block;font-size:14px;color:#34493B}.pdrop .pd-t small{font-size:12px;color:#5E6B60}
+.pdrop .pd-open{font-size:12px;font-weight:700;color:#34493B;background:#fff;border:1px solid #CFDCCB;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.pdrop .pd-chev{font-size:12px;color:#34493B;transition:transform .2s}
+.pdrop[open] .pd-chev{transform:rotate(180deg)}.pdrop[open] .pd-open{display:none}
+.pdrop .pd-body{background:#fff;border-top:1px solid #cfe0d2}
+.pdrop .pd-note{font-size:12px;color:#5E6B60;padding:9px 14px;background:#F8F7F3;border-bottom:1px solid #E7E1D6}
+.pdrop .pd-chips{display:flex;gap:6px;padding:10px 14px 4px}
+.pdrop .pd-chips button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid #E7E1D6;background:#F1ECE4;color:#6B5B45;border-radius:99px;padding:5px 12px;cursor:pointer}
+.pdrop .pd-chips button.on{background:#4B6B54;border-color:#4B6B54;color:#fff}
+.pdrop .pd-row{display:flex;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid #EFE9DF;color:inherit;text-decoration:none}
+.pdrop .pd-st{flex:0 0 auto;min-width:42px;text-align:center;font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 7px;background:#F1ECE4;color:#6B5B45}
+.pdrop .pd-st.s0{background:#EEF3EC;color:#34493B}
+.pdrop .pd-nm{flex:1;min-width:0}.pdrop .pd-nm b{display:block;font-size:14px;line-height:1.4}.pdrop .pd-nm small{font-size:12px;color:#5E6B60}
+.pdrop .pd-drop{flex:0 0 auto;font-size:13px;font-weight:800;color:#B23A3A;background:#FBEDEA;border-radius:99px;padding:5px 11px}
+.pdrop .pd-go{flex:0 0 auto;font-size:18px;color:#B8AF9C}
+.pdrop .pd-foot{font-size:11.5px;color:#5E6B60;padding:9px 14px 12px;border-top:1px solid #EFE9DF}
 .shop-deal{margin-top:14px;padding:13px 14px;border-radius:14px;background:#fff8ef;border:1px solid #f1dcc3}
 .shop-deal-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.shop-deal-hd b{font-size:13.5px}.shop-deal-hd small{font-size:11px;color:var(--muted,#888)}
 .shop-deal a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:9px;padding-top:9px;border-top:1px dashed #f1dcc3;color:inherit;text-decoration:none}
@@ -4828,11 +4847,13 @@ function shopBtnHtml(stage, day){
   return `<button type="button" class="shop-open" onclick="openShop('${stage}',${day})">${mbIc('cart')} 이번 주 장보기 <b>${n}개</b> <span>한 번에 보기 ›</span></button>`;
 }
 /* 하루 세 번 쿠팡 가격을 기록한 결과(/data/prices.json). 평소보다 싸진 품목에 배지, 골드박스 육아 특가 한 줄 */
-let MB_PRICES = null, MB_PRICES_LOADING = false;
+let MB_PRICES = null, MB_PRICES_LOADING = false, MB_ITEMS = null;
 function mbLoadPrices(cb){
   if(MB_PRICES || MB_PRICES_LOADING) return;
   MB_PRICES_LOADING = true;
-  fetch((/(^|\.)meokboapa\.com$/.test(location.hostname)?'':'https://meokboapa.com')+'/data/prices.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ MB_PRICES = j||{}; cb&&cb(); }).catch(()=>{ MB_PRICES = {}; });
+  const base = /(^|\.)meokboapa\.com$/.test(location.hostname)?'':'https://meokboapa.com';
+  fetch(base+'/data/price-items.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ MB_ITEMS = j||{}; }).catch(()=>{ MB_ITEMS = {}; })
+    .then(()=>fetch(base+'/data/prices.json', {cache:'no-cache'})).then(r=>r.ok?r.json():null).then(j=>{ MB_PRICES = j||{}; cb&&cb(); }).catch(()=>{ MB_PRICES = {}; });
 }
 function mbWon(n){ return Number(n).toLocaleString('ko-KR')+'원'; }
 function mbPriceBadge(url){
@@ -4851,6 +4872,31 @@ function mbDealsHtml(){
   return `<div class="shop-deal"><div class="shop-deal-hd"><b>⚡ 오늘의 육아 특가</b><small>오늘 밤 12시까지${MB_PRICES.asof?' · '+MB_PRICES.asof+' 가격':''}</small></div>
     ${d.slice(0,3).map(x=>`<a href="${x.url}" target="_blank" rel="noopener sponsored" onclick="try{gtag('event','shop_deal',{})}catch(e){}"><span>${x.name}</span><b>${mbWon(x.price)}</b><i>보러 가기 ›</i></a>`).join('')}</div>`;
 }
+function mbDropRows(){
+  if(!MB_PRICES || !MB_PRICES.items || !MB_ITEMS) return [];
+  const now = Date.now(), rows = [];
+  Object.keys(MB_PRICES.items).forEach(id=>{
+    const it = MB_PRICES.items[id], m = MB_ITEMS[id]; if(!m) return;
+    const t = it.t || Date.parse(MB_PRICES.updated) || 0;
+    if(it.drop>0 && now-t < 3*864e5) rows.push({id, n:m.n, s:m.s, g:m.g, price:it.price, drop:it.drop, t});
+  });
+  return rows.sort((a,b)=>b.drop-a.drop);
+}
+function mbDropHtml(){
+  const rows = mbDropRows(); if(!rows.length) return '';
+  const total = Object.keys(MB_ITEMS).length, latest = rows.reduce((m,r)=>Math.max(m,r.t),0);
+  const k = new Date(latest+9*3600e3), h = k.getUTCHours(), ap = h<12?'오전 '+h+'시':(h<18?'오후 '+(h-12)+'시':'밤 '+(h-12)+'시');
+  const esc = x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<details class="pdrop"><summary><span class="pd-t"><b>최근 가격 내려간 먹보아빠 추천템 ${rows.length}개</b><small>웹 등록 ${total}개 순환 확인 · 최대 -${mbWon(rows[0].drop)}</small></span><span class="pd-open">열어보기</span><span class="pd-chev">▼</span></summary>
+    <div class="pd-body"><div class="pd-note">${k.getUTCMonth()+1}/${k.getUTCDate()} ${ap} 확인 시점 참고가 · 실제 가격은 쿠팡에서 확인</div>
+    <div class="pd-chips"><button type="button" class="on" onclick="mbDropFilter(this,'all')">전체</button><button type="button" onclick="mbDropFilter(this,'f')">식재료</button><button type="button" onclick="mbDropFilter(this,'p')">용품·간식·책</button></div>
+    <div class="pd-list">${rows.slice(0,15).map(r=>`<a class="pd-row" data-g="${r.g}" href="https://link.coupang.com/a/${r.id}" target="_blank" rel="noopener sponsored nofollow" onclick="try{gtag('event','shop_drop_click',{})}catch(e){}"><span class="pd-st ${r.s?'s0':''}">${r.s?r.s+'~':'준비'}</span><span class="pd-nm"><b>${esc(r.n)}</b><small>참고가 ${mbWon(r.price)}</small></span><span class="pd-drop">-${mbWon(r.drop)}</span><span class="pd-go">›</span></a>`).join('')}</div>
+    <div class="pd-foot">쿠팡 파트너스 활동의 일환으로 수수료를 제공받아요. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>`;
+}
+function mbDropFilter(btn, g){
+  const box = btn.closest('.pdrop'); box.querySelectorAll('.pd-chips button').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
+  box.querySelectorAll('.pd-row').forEach(r=>{ r.style.display = (g==='all'||r.dataset.g===g)?'':'none'; });
+}
 function openShop(stage, day){
   if(!MB_PRICES) mbLoadPrices(()=>{ const el=document.getElementById('shopSheet'); if(el && !el.hidden){ const sc=el.querySelector('.shop-box').scrollTop; openShop(stage, day); el.querySelector('.shop-box').scrollTop=sc; } });
   const items = shopItemsForWeek(stage, day), have = shopHave();
@@ -4867,6 +4913,7 @@ function openShop(stage, day){
   el.innerHTML = `<div class="shop-bg" onclick="closeShop()"></div><div class="shop-box">
     <div class="shop-hd"><div><b>${mbIc('cart')} ${stage==='start'&&mbStartLeft()?'첫 주 장보기 미리보기':'이번 주 장보기'}</b><small>${stage==='start'&&mbStartLeft()?mbStartDateKo()+' 시작 · D-'+mbStartLeft()+' · ':''}${stName} ${day}~${day+6}일차 · 먹보 아빠네가 실제로 쓴 것</small></div><button type="button" onclick="closeShop()" aria-label="닫기">✕</button></div>
     ${coupangNoticeHtml()}
+    ${mbDropHtml()}
     ${shopMakeHtml(stage, day)}
     ${mbTopShopHtml(stage, day)}
     <p class="shop-tip">장보러 가기를 누르면 먹보 아빠네가 고른 상품으로 바로 가요. 다녀오면 ✓ 표시되고, 집에 있는 건 체크해서 빼두세요.</p>
