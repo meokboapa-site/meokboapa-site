@@ -222,7 +222,7 @@ ol.steps li::marker{color:var(--apricot);font-weight:900}
 #pdrop .pd-foot{font-size:11.5px;color:var(--ink-soft);padding:9px 14px 12px;border-top:1px solid var(--line)}
 </style>
 <details><summary><span class="pd-t"><b id="pdTitle"></b><small id="pdSub"></small></span><span class="pd-open">열어보기</span><span class="pd-chev">▼</span></summary>
-<div class="pd-body"><div class="pd-note" id="pdNote"></div><div class="pd-chips" id="pdChips"></div><div id="pdList"></div><div class="pd-foot">쿠팡 파트너스 활동의 일환으로 수수료를 제공받아요. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>
+<div class="pd-body"><div class="pd-note" id="pdNote"></div><div class="pd-chips" id="pdChips"></div><div id="pdList"></div><div class="pd-foot">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>
 <script>
 (function(){
 var box=document.getElementById('pdrop');if(!box)return;
@@ -244,7 +244,9 @@ Promise.all([fetch('/data/prices.json',{cache:'no-cache'}).then(function(r){retu
     var a=document.createElement('a');a.className='pd-row';a.href='https://link.coupang.com/a/'+r.id;a.target='_blank';a.rel='sponsored nofollow noopener';
     a.innerHTML='<span class="pd-st '+(r.s?'s0':'')+'">'+(r.s?r.s+'~':'준비')+'</span><span class="pd-nm"><b></b><small>참고가 '+won(r.price)+'</small></span><span class="pd-drop">-'+won(r.drop)+'</span><span class="pd-go">›</span>';
     a.querySelector('b').textContent=r.n;list.appendChild(a)})}
-  [['all','전체'],['f','식재료'],['p','용품·간식·책']].forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[1];if(c[0]==='all')b.className='on';
+  var cats=[['all','전체']];if(rows.some(function(r){return r.g==='f'}))cats.push(['f','식재료']);if(rows.some(function(r){return r.g==='p'}))cats.push(['p','용품·간식·책']);
+  if(cats.length<3)chips.style.display='none';
+  cats.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[1];if(c[0]==='all')b.className='on';
     b.onclick=function(){cur=c[0];[].forEach.call(chips.children,function(x){x.className=''});b.className='on';draw()};chips.appendChild(b)});
   draw();box.hidden=false;
 }).catch(function(){});

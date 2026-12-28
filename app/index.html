@@ -4882,20 +4882,31 @@ function mbDropRows(){
   });
   return rows.sort((a,b)=>b.drop-a.drop);
 }
+window.MB_DROP_ROWS = [];
+function mbEsc(x){ return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function mbDropRow(r){ const esc=mbEsc; return `<a class="pd-row" data-g="${r.g}" href="https://link.coupang.com/a/${r.id}" target="_blank" rel="noopener sponsored nofollow" onclick="try{gtag('event','shop_drop_click',{})}catch(e){}"><span class="pd-st ${r.s?'s0':''}">${r.s?r.s+'~':'준비'}</span><span class="pd-nm"><b>${esc(r.n)}</b><small>참고가 ${mbWon(r.price)}</small></span><span class="pd-drop">-${mbWon(r.drop)}</span><span class="pd-go">›</span></a>`; }
+function mbDropChips(rows){
+  const has = g=>rows.some(r=>r.g===g);
+  const list = [['all','전체']]; if(has('f')) list.push(['f','식재료']); if(has('p')) list.push(['p','용품·간식·책']);
+  if(list.length<3) return '';
+  return '<div class="pd-chips">'+list.map((c,i)=>`<button type="button" ${i?'':'class="on" '}onclick="mbDropFilter(this,'${c[0]}')">${c[1]}</button>`).join('')+'</div>';
+}
 function mbDropHtml(){
   const rows = mbDropRows(); if(!rows.length) return '';
+  window.MB_DROP_ROWS = rows;
   const total = Object.keys(MB_ITEMS).length, latest = rows.reduce((m,r)=>Math.max(m,r.t),0);
   const k = new Date(latest+9*3600e3), h = k.getUTCHours(), ap = h<12?'오전 '+h+'시':(h<18?'오후 '+(h-12)+'시':'밤 '+(h-12)+'시');
   const esc = x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   return `<details class="pdrop"><summary><span class="pd-t"><b>최근 가격 내려간 먹보아빠 추천템 ${rows.length}개</b><small>웹 등록 ${total}개 순환 확인 · 최대 -${mbWon(rows[0].drop)}</small></span><span class="pd-open">열어보기</span><span class="pd-chev">▼</span></summary>
     <div class="pd-body"><div class="pd-note">${k.getUTCMonth()+1}/${k.getUTCDate()} ${ap} 확인 시점 참고가 · 실제 가격은 쿠팡에서 확인</div>
-    <div class="pd-chips"><button type="button" class="on" onclick="mbDropFilter(this,'all')">전체</button><button type="button" onclick="mbDropFilter(this,'f')">식재료</button><button type="button" onclick="mbDropFilter(this,'p')">용품·간식·책</button></div>
-    <div class="pd-list">${rows.slice(0,15).map(r=>`<a class="pd-row" data-g="${r.g}" href="https://link.coupang.com/a/${r.id}" target="_blank" rel="noopener sponsored nofollow" onclick="try{gtag('event','shop_drop_click',{})}catch(e){}"><span class="pd-st ${r.s?'s0':''}">${r.s?r.s+'~':'준비'}</span><span class="pd-nm"><b>${esc(r.n)}</b><small>참고가 ${mbWon(r.price)}</small></span><span class="pd-drop">-${mbWon(r.drop)}</span><span class="pd-go">›</span></a>`).join('')}</div>
-    <div class="pd-foot">쿠팡 파트너스 활동의 일환으로 수수료를 제공받아요. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>`;
+    ${mbDropChips(rows)}
+    <div class="pd-list">${rows.slice(0,15).map(mbDropRow).join('')}</div>
+    <div class="pd-foot">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격은 확인 시점의 참고가이고, 실제 가격은 쿠팡에서 확인해 주세요.</div></div></details>`;
 }
 function mbDropFilter(btn, g){
   const box = btn.closest('.pdrop'); box.querySelectorAll('.pd-chips button').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
-  box.querySelectorAll('.pd-row').forEach(r=>{ r.style.display = (g==='all'||r.dataset.g===g)?'':'none'; });
+  const rows = window.MB_DROP_ROWS.filter(r=>g==='all'||r.g===g).slice(0,15);
+  box.querySelector('.pd-list').innerHTML = rows.map(mbDropRow).join('');
 }
 function openShop(stage, day){
   if(!MB_PRICES) mbLoadPrices(()=>{ const el=document.getElementById('shopSheet'); if(el && !el.hidden){ const sc=el.querySelector('.shop-box').scrollTop; openShop(stage, day); el.querySelector('.shop-box').scrollTop=sc; } });
