@@ -1,4 +1,4 @@
-// 하루 세 번: 장보기 상품 가격 기록 → 7일 평균보다 5% 이상 싸면 '가격 내려감', 골드박스에서 육아 특가 골라내기
+// 하루 세 번: 장보기 상품 가격 기록 → 7일 평균보다 5% 이상 싸면 '가격 내려감'
 // 결과: data/prices.json (화면이 읽는 파일), data/price-history.json (기록)
 import crypto from 'node:crypto'; import fs from 'node:fs';
 const AK = process.env.COUPANG_ACCESS_KEY, SK = process.env.COUPANG_SECRET_KEY;
@@ -57,11 +57,6 @@ for (const it of todo) {
   } catch (e) { console.log('skip', it.label, e.message); if (/rate/.test(e.message)) break; }
   await sleep(1500);
 }
-try {
-  const g = await get(P + '/products/goldbox');
-  out.deals = ((g && g.data) || []).filter(x => /출산|유아/.test(x.categoryName) || /아기|베이비|유아|기저귀|분유|물티슈|이유식|젖병|키즈|아동|신생아/.test(x.productName))
-    .slice(0, 3).map(x => ({ name: x.productName.replace(/\s+/g, ' ').slice(0, 40), price: x.productPrice, url: x.productUrl }));
-} catch (e) { console.log('goldbox', e.message); }
 fs.writeFileSync(HIST, JSON.stringify(hist));
 fs.writeFileSync('data/prices.json', JSON.stringify(out));
-console.log('items', Object.keys(out.items).length, 'drops', Object.values(out.items).filter(x => x.drop).length, 'deals', out.deals.length);
+console.log('items', Object.keys(out.items).length, 'drops', Object.values(out.items).filter(x => x.drop).length);
